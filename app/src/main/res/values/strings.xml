@@ -1,0 +1,141 @@
+<resources>
+    <string name="app_name">CampusAssist</string>
+    <string name="rooms_by_floor">Rooms by Floor</string>
+    <string name="floor_not_specified">Floor not specified</string>
+    <string name="offline_guide_title">100% Offline Guide</string>
+    <string name="offline_guide_subtitle">Stored on Device • AY 2026-2027</string>
+    <string name="status_ready">Ready</string>
+    <string name="search_placeholder">Search offices, services, forms…</string>
+    <string name="explore_hub">Explore Hub</string>
+    <string name="instant_access">Instant Access</string>
+    <string name="university_map">University Map</string>
+    <string name="university_map_desc">NwSSU Campus Plan, buildings A-Y, &amp; zoomable map</string>
+    <string name="offices_directory">Offices Directory</string>
+    <string name="offices_directory_desc">Building locations, window hours, &amp; staff desk</string>
+    <string name="campus_services">Campus Services</string>
+    <string name="campus_services_desc">Requirements, checklist, &amp; processing steps</string>
+    <string name="emergency_help">Emergency Help</string>
+    <string name="emergency_help_desc">Medical aid, campus patrols, &amp; alert hotlines</string>
+    <string name="campus_guide">Campus Guide</string>
+    <string name="campus_guide_desc">Lost &amp; found, campus WiFi, &amp; library entry</string>
+    <string name="frequently_searched">Frequently Searched</string>
+    <string name="view_all">View All</string>
+    <string name="instant_campus_hotlines">Instant Campus Hotlines</string>
+    <string name="hotlines_subtitle">Direct internal lines active 24/7</string>
+    <string name="emergency">Emergency</string>
+    <string name="security">Security</string>
+    <string name="clinic">Clinic</string>
+    <string name="ext_format">Ext %1$s</string>
+    <string name="navigator_insight">NAVIGATOR INSIGHT</string>
+    <string name="view_route">View Route</string>
+    <string name="nothing_under">Nothing under \"%1$s\"</string>
+    <string name="try_another_filter">Try another quick filter.</string>
+    <string name="show_all">Show All</string>
+    <string name="quick_answers_stored">Quick answers stored on your device.</string>
+    <string name="no_dialer_app">No dialer app found on this device.</string>
+
+    <!-- Settings & Privacy -->
+    <string name="settings_title">Settings &amp; Privacy</string>
+    <string name="privacy_title">Privacy &amp; Data Protection</string>
+    <string name="privacy_card_text">The app works offline, collects no personal data, and keeps pins, checklist and searches only on this phone.</string>
+    <string name="data_controls_title">Data Controls</string>
+
+    <string name="clear_recent_searches">Clear recent searches</string>
+    <string name="clear_recent_searches_desc">Remove search history stored on this device.</string>
+
+    <string name="clear_pinned_offices">Clear pinned offices</string>
+    <string name="clear_pinned_offices_desc">Remove all bookmarked office locations.</string>
+
+    <string name="reset_checklist_progress">Reset checklist progress</string>
+    <string name="reset_checklist_progress_desc">Uncheck all completed service requirements.</string>
+
+    <string name="clear_all_data">Clear all my data</string>
+    <string name="clear_all_data_desc">Erase all searches, pinned offices, and checklist items.</string>
+
+    <!-- Confirmation Dialogs & Actions -->
+    <string name="confirm_clear_searches_title">Clear Recent Searches?</string>
+    <string name="confirm_clear_searches_message">Are you sure you want to clear all recent search history stored on this device?</string>
+
+    <string name="confirm_clear_pins_title">Clear Pinned Offices?</string>
+    <string name="confirm_clear_pins_message">Are you sure you want to remove all pinned offices?</string>
+
+    <string name="confirm_reset_checklist_title">Reset Checklist Progress?</string>
+    <string name="confirm_reset_checklist_message">Are you sure you want to uncheck all requirements in your checklist?</string>
+
+    <string name="confirm_clear_all_title">Clear All My Data?</string>
+    <string name="confirm_clear_all_message">Are you sure you want to delete all stored searches, pinned offices, and checklist progress on this phone?</string>
+
+    <string name="action_cancel">Cancel</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_clear_all">Clear All</string>
+    <string name="action_dismiss">Dismiss</string>
+
+    <string name="msg_recent_searches_cleared">Recent searches cleared.</string>
+    <string name="msg_pinned_offices_cleared">Pinned offices cleared.</string>
+    <string name="msg_checklist_reset">Checklist progress reset.</string>
+    <string name="msg_all_data_cleared">All app data cleared.</string>
+
+    <!-- Validation & Input Hints -->
+    <string name="search_max_length_hint">Max 60 characters</string>
+    <string name="invalid_phone_number">Invalid phone number</string>
+    <string name="invalid_email_address">Invalid email address</string>
+    <string name="data_integrity_warning">Some campus data may be incomplete</string>
+
+    <!-- Staff Mode & Authorization -->
+    <string name="staff_mode_title">Staff mode</string>
+    <string name="staff_mode_desc">Admin controls and staff portal for verified personnel.</string>
+    <string name="staff_mode_active">Staff Mode Active</string>
+    <string name="staff_login_title">Staff Authentication</string>
+    <string name="staff_setup_title">Set 6-Digit Staff PIN</string>
+    <string name="staff_pin_prompt">Enter 6-Digit PIN</string>
+    <string name="staff_confirm_pin_prompt">Confirm 6-Digit PIN</string>
+    <string name="incorrect_pin">Incorrect PIN</string>
+    <string name="pin_mismatch">PINs do not match</string>
+    <string name="pin_length_error">PIN must be exactly 6 digits</string>
+    <string name="pin_setup_success">Staff PIN set successfully</string>
+    <string name="locked_out_format">Too many wrong attempts. Try again in %1$d min %2$d sec.</string>
+    <string name="staff_logout">Log out</string>
+    <string name="staff_dashboard_title">Staff Control Center</string>
+    <string name="staff_dashboard_welcome">Welcome to CampusAssist Staff Management</string>
+    <string name="action_login">Log In</string>
+    <string name="action_set_pin">Set PIN</string>
+
+    <!-- Staff Editing & Audit Log -->
+    <string name="edit_hours_title">Edit Office Hours</string>
+    <string name="edit_hotline_title">Edit Hotline Numbers</string>
+    <string name="opens_at_label">Opening Time (HH:mm)</string>
+    <string name="closes_at_label">Closing Time (HH:mm)</string>
+    <string name="hours_note_label">Operating Note (Optional)</string>
+    <string name="hotline_numbers_label">Phone Numbers (comma separated)</string>
+    <string name="action_save_override">Save Override</string>
+    <string name="action_revert">Revert to default</string>
+    <string name="audit_log_title">Audit Log</string>
+    <string name="audit_log_empty">No audit log entries recorded yet.</string>
+    <string name="edit">Edit</string>
+    <string name="invalid_time_format">Invalid time format (use HH:mm, e.g. 08:00)</string>
+    <string name="closing_time_error">Closing time must be after opening time</string>
+    <string name="invalid_hotline_error">At least one valid phone number is required</string>
+
+    <!-- Export & Import (Backup & Recovery) -->
+    <string name="export_my_data">Export my data</string>
+    <string name="export_my_data_desc">Save a secure offline backup of your pins and checklist.</string>
+    <string name="import_my_data">Import my data</string>
+    <string name="import_my_data_desc">Restore pins and checklist progress from a backup file.</string>
+    <string name="backup_file_name">campus_assist_backup.json</string>
+    <string name="confirm_import_title">Restore Backup?</string>
+    <string name="confirm_import_message">Found %1$s. Do you want to replace your current pins and checklist progress with this backup?</string>
+    <string name="msg_export_success">Data exported successfully.</string>
+    <string name="msg_import_success">Backup restored: %1$s.</string>
+    <string name="msg_import_failed">Import failed: invalid or corrupted backup file.</string>
+
+    <!-- Report Wrong Info & Safety Tips -->
+    <string name="report_wrong_info">Report wrong information</string>
+    <string name="report_email_subject">CampusAssist correction: %1$s</string>
+    <string name="report_email_body">Please report incorrect details for %1$s below:\n\nWhat is incorrect:\nSuggested correction:\n</string>
+    <string name="safety_tips_title">Safety Tips</string>
+    <string name="safety_tip_1">Don\'t share your student ID or passwords.</string>
+    <string name="safety_tip_2">Verify requests through official campus offices.</string>
+    <string name="safety_tip_3">Know your nearest emergency assembly point.</string>
+    <string name="safety_tip_4">Save the campus security guard direct hotline.</string>
+</resources>
