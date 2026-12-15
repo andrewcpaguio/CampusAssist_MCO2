@@ -42,11 +42,19 @@ import com.example.campusassist.R
 import com.example.campusassist.data.Persona
 import com.example.campusassist.ui.components.IconBox
 
+/**
+ * Screen: Onboarding screen where first-time users select their audience persona (Students, Faculty, Visitors) to tailor campus navigation and spotlight recommendations.
+ * States: Persona selection (Students, Faculty, Visitors).
+ * Connects to: Home Dashboard (Routes.HOME).
+ * UI track: Stateful onboarding screen hoisting selected persona state (remember). Uses Material 3 Scaffold, Card, PersonaOptionCard, and Button.
+ * Logic track: Saves selected persona preference via onCompleteOnboarding callback in DataStore.
+ */
 @Composable
 fun OnboardingScreen(
     onCompleteOnboarding: (Persona?) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // [STATE] Selected persona state hoisted in remember.
     var selectedPersona by remember { mutableStateOf<Persona?>(Persona.STUDENTS) }
 
     Scaffold(
@@ -59,7 +67,10 @@ fun OnboardingScreen(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(onClick = { onCompleteOnboarding(null) }) {
+                TextButton(
+                    // [DEMO] Tap Skip -> onCompleteOnboarding(null) -> completes onboarding without persona.
+                    onClick = { onCompleteOnboarding(null) }
+                ) {
                     Text("Skip")
                 }
             }
@@ -123,6 +134,7 @@ fun OnboardingScreen(
             }
 
             Button(
+                // [DEMO] Tap Get Started -> onCompleteOnboarding(selectedPersona) -> saves persona and navigates to Home.
                 onClick = { onCompleteOnboarding(selectedPersona) },
                 modifier = Modifier
                     .fillMaxWidth()

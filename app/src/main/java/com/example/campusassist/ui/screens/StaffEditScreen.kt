@@ -32,6 +32,13 @@ import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.time.format.DateTimeParseException
 
+/**
+ * Screen: Staff Edit screen where verified staff modify office operating hours overrides or hotline phone numbers, validating time formats and phone numbers before persisting changes to Room and recording audit logs.
+ * States: Edit Office Hours (opening time, closing time, note), Edit Hotline Numbers (comma-separated phone numbers).
+ * Connects to: Back navigation (onSaved).
+ * UI track: Stateful screen hoisting input states (rememberSaveable) for hours and hotlines. Uses Material 3 Column, OutlinedTextField, and Button.
+ * Logic track: Validates time format (LocalTime.parse), closing time sequence (closesAt.isAfter(opensAt)), and phone numbers (isValidPhoneNumber), persisting via CampusViewModel and saving audit logs.
+ */
 @Composable
 fun StaffEditScreen(
     editType: String,
@@ -47,6 +54,7 @@ fun StaffEditScreen(
     val office = if (editType == "hours") CampusData.office(targetId) else null
     val hotline = if (editType == "hotline") CampusData.hotlines.find { it.id == targetId } else null
 
+    // [STATE] Input values hoisted in rememberSaveable surviving rotation.
     var opensAtInput by rememberSaveable(targetId) { mutableStateOf(office?.hours?.opensAt?.toString() ?: "") }
     var closesAtInput by rememberSaveable(targetId) { mutableStateOf(office?.hours?.closesAt?.toString() ?: "") }
     var noteInput by rememberSaveable(targetId) { mutableStateOf(office?.hours?.note ?: "") }
@@ -113,11 +121,13 @@ fun StaffEditScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
+                // [DEMO] Tap Save Override -> validates input -> viewModel.saveOfficeHoursOverride() or saveHotlineOverride() -> Room update & audit log recorded.
                 onClick = {
                     if (editType == "hours") {
                         try {
                             val opens = if (opensAtInput.isNotBlank()) LocalTime.parse(opensAtInput.trim()) else null
                             val closes = if (closesAtInput.isNotBlank()) LocalTime.parse(closesAtInput.trim()) else null
+                            // [EDGE] Validates closing time is after opening time.
                             if (opens != null && closes != null && !closes.isAfter(opens)) {
                                 errorMessage = msgClosingTime
                                 return@Button
@@ -136,6 +146,7 @@ fun StaffEditScreen(
                         }
                     } else {
                         val parsed = numbersInput.split(",").map { it.trim() }.filter { it.isNotBlank() }
+                        // [EDGE] Validates phone numbers using isValidPhoneNumber.
                         if (parsed.isEmpty() || !parsed.all { isValidPhoneNumber(it) }) {
                             errorMessage = msgInvalidHotline
                             return@Button

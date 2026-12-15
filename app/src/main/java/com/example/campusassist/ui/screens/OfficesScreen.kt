@@ -97,6 +97,13 @@ private fun OfficeCategory?.icon(): ImageVector = when (this) {
     OfficeCategory.FACILITIES -> Icons.Filled.Handyman
 }
 
+/**
+ * Screen: Offices Directory where users browse, search, and filter campus offices and desks by category, view operating hours and room locations, bookmark offices, and open office profile bottom sheets or details.
+ * States: Loaded (populated office cards list), Empty (no matching campus offices for query/category), Error (none, local offline cache).
+ * Connects to: Office Detail (Routes.OFFICE_DETAIL).
+ * UI track: Stateful screen hoisting query (rememberSaveable), category filter (rememberSaveable), and office profile sheet preview (rememberSaveable). Uses Material 3 LazyColumn, ChoiceChipRow, CampusCard, OfficeCard, and ModalBottomSheet.
+ * Logic track: Local derived state with remember(query, category), Room bookmark toggle callbacks via CampusViewModel.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OfficesScreen(
@@ -106,12 +113,14 @@ fun OfficesScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier
 ) {
+    // [STATE] Search query and category filter hoisted in rememberSaveable to survive rotation.
     var query by rememberSaveable { mutableStateOf("") }
     var categoryName by rememberSaveable { mutableStateOf<String?>(null) }
+    // [STATE] Selected office ID for quick profile bottom sheet preview.
     var previewOfficeId by rememberSaveable { mutableStateOf<String?>(null) }
     val category = categoryName?.let { OfficeCategory.valueOf(it) }
 
-    // Derived state: recomputed only when query or category changes.
+    // [LOGIC] Derived state: recomputed only when query or category changes.
     val results = remember(query, category) {
         CampusData.offices.filter { office ->
             office.matches(query) && (category == null || category in office.categories)
@@ -126,6 +135,7 @@ fun OfficesScreen(
         item {
             CampusSearchField(
                 query = query,
+                // [DEMO] Type query -> updates query state -> filters office list.
                 onQueryChange = { query = it },
                 placeholder = "Search offices, desks, or services…",
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
@@ -151,6 +161,7 @@ fun OfficesScreen(
             ChoiceChipRow(
                 items = officeFilters,
                 selected = category,
+                // [DEMO] Tap category filter chip -> updates categoryName state -> filters offices.
                 onSelected = { categoryName = it?.name },
                 label = { it?.label ?: "All Desks" },
                 icon = { it.icon() },
@@ -158,6 +169,7 @@ fun OfficesScreen(
                 selectedContent = MaterialTheme.colorScheme.onPrimary
             )
         }
+        // [EDGE] Empty state shown when filter yields no matching campus offices.
         if (results.isEmpty()) {
             item {
                 EmptyState(
@@ -165,6 +177,7 @@ fun OfficesScreen(
                     title = "No matching campus offices",
                     message = "We couldn't find any desk matching that query in our offline directory cache.",
                     actionLabel = "Reset Filters & Search",
+                    // [DEMO] Tap reset filters -> query and category cleared.
                     onAction = { query = ""; categoryName = null }
                 )
             }
@@ -191,8 +204,11 @@ fun OfficesScreen(
                 OfficeCard(
                     office = office,
                     isBookmarked = office.id in bookmarks,
+                    // [DEMO] Tap bookmark icon -> onToggleBookmark() -> Room DB update -> Flow updates UI.
                     onToggleBookmark = { onToggleBookmark(office.id) },
+                    // [DEMO] Tap card directions -> onOpen() -> navigates to Office Detail.
                     onOpen = { onOpenOffice(office.id) },
+                    // [DEMO] Tap details button -> onPreview() -> opens ModalBottomSheet profile.
                     onPreview = { previewOfficeId = office.id },
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
@@ -218,6 +234,9 @@ fun OfficesScreen(
     }
 }
 
+/**
+ * Stateless office card composable displaying office name, location tags, schedule, expandable rooms by floor, and action buttons (Call, Directions, Details).
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OfficeCard(
@@ -229,6 +248,7 @@ fun OfficeCard(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    // [STATE] Expandable rooms by floor state hoisted per office ID in rememberSaveable.
     var roomsExpanded by rememberSaveable(office.id) { mutableStateOf(false) }
 
     CampusCard(modifier = modifier, onClick = onOpen) {
@@ -276,6 +296,7 @@ fun OfficeCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    // [DEMO] Tap rooms header -> toggles roomsExpanded state -> expands rooms list.
                     .clickable { roomsExpanded = !roomsExpanded }
                     .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -353,6 +374,7 @@ fun OfficeCard(
             val hasPhone = office.phoneNumber.isNotBlank() && office.phoneNumber != "TODO"
             if (hasPhone) {
                 OutlinedButton(
+                    // [DEMO] Tap Call button -> dialNumber() intent launched.
                     onClick = { context.dialNumber(office.phoneNumber) },
                     modifier = Modifier.weight(1f)
                 ) {
@@ -381,6 +403,9 @@ fun OfficeCard(
     }
 }
 
+/**
+ * Bottom sheet content showing quick office profile overview with direct action buttons.
+ */
 @Composable
 private fun OfficeProfileSheet(office: Office, onOpenFull: () -> Unit) {
     val context = LocalContext.current
@@ -414,11 +439,13 @@ private fun OfficeProfileSheet(office: Office, onOpenFull: () -> Unit) {
             ProfileRow(Icons.Filled.Call, "Direct Telephony & Inquiries", listOfNotNull(office.email.takeIf { hasEmail }, office.phoneLabel.takeIf { hasPhone }).joinToString(" • "))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (hasPhone) {
+                    // [DEMO] Tap Call Desk -> dialNumber() intent launched.
                     OutlinedButton(onClick = { context.dialNumber(office.phoneNumber) }, modifier = Modifier.weight(1f)) {
                         Text("Call Desk")
                     }
                 }
                 if (hasEmail) {
+                    // [DEMO] Tap Email -> sendEmail() intent launched.
                     OutlinedButton(onClick = { context.sendEmail(office.email, "Inquiry") }, modifier = Modifier.weight(1f)) {
                         Text("Email")
                     }

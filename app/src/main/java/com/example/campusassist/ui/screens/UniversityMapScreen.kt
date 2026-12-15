@@ -142,7 +142,7 @@ val campusBuildings = listOf(
     CampusBuilding("H", "BUSINESS DEVELOPMENT CENTER (BLDG H)", "ADMINISTRATION", "business_development", MapPoint(0.47f, 0.36f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.50f, 0.45f)), listOf("I"), listOf(" ")),
     CampusBuilding("I", "FOUR STOREY COM BUILDING (BLDG I)", "COLLEGE OF MANAGEMENT", "management", MapPoint(0.45f, 0.42f), listOf(MapPoint(0.60f, 0.54f)), listOf(), listOf(" ")),
     CampusBuilding("J", "ADMINISTRATIVE SUPPORT BUILDING (BLDG J)", "ADMINISTRATION", "administration", MapPoint(0.50f, 0.43f), listOf(MapPoint(0.60f, 0.54f)), listOf(), listOf(" ")),
-    CampusBuilding("K", "ADMINISTRATIVE WING (BLDG K)", "ADMINISTRATION", "administration", MapPoint(0.53f, 0.39f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.53f, 0.48f)), listOf(), listOf(" ")),
+    CampusBuilding("K", "ADMINISTRATIVE WING (BLDG K)", "ADMINISTRATION", "administration", MapPoint(0.53f, 0.38f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.53f, 0.48f)), listOf(), listOf(" ")),
     CampusBuilding("L", "THREE STOREY CEA BUILDING (BLDG L)", "COLLEGE OF ENGINEERING AND ARCHITECTURE", "engineering", MapPoint(0.56f, 0.44f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.56f, 0.48f)), listOf(), listOf(" ")),
     CampusBuilding("M", "TWO STOREY CAT BUILDING (BLDG M)", "COLLEGE OF AGRICULTURE AND TECHNOLOGY", "agriculture", MapPoint(0.18f, 0.46f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.45f, 0.54f), MapPoint(0.30f, 0.45f), MapPoint(0.18f, 0.46f)), listOf("I", "A"), listOf(" ")),
     CampusBuilding("N", "HRM BUILDING 1 (BLDG N)", "COLLEGE OF MANAGEMENT", "management", MapPoint(0.16f, 0.52f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.45f, 0.54f), MapPoint(0.30f, 0.45f), MapPoint(0.18f, 0.46f), MapPoint(0.16f, 0.52f)), listOf("I", "A", "M"), listOf(" ")),
@@ -152,13 +152,20 @@ val campusBuildings = listOf(
     CampusBuilding("R", "STUDENT AFFAIRS & SERVICES BUILDING (SAS BLDG R)", "ADMINISTRATION", "administration", MapPoint(0.23f, 0.72f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.45f, 0.54f), MapPoint(0.30f, 0.45f), MapPoint(0.18f, 0.46f), MapPoint(0.16f, 0.52f), MapPoint(0.15f, 0.58f), MapPoint(0.17f, 0.63f), MapPoint(0.20f, 0.68f), MapPoint(0.23f, 0.72f)), listOf("I", "A", "M", "N", "O", "P", "Q"), listOf(" ")),
     CampusBuilding("S", "GRADUATE SCHOOL OFFICE (BLDG S)", "GRADUATE SCHOOL", "graduate_school", MapPoint(0.35f, 0.65f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.50f, 0.50f), MapPoint(0.40f, 0.55f), MapPoint(0.35f, 0.65f)), listOf("I", "H"), listOf(" ")),
     CampusBuilding("T", "ATHLETIC FIELD (BLDG T)", "ATHLETICS AND RECREATIONAL AREA", "athletics", MapPoint(0.38f, 0.71f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.50f, 0.50f), MapPoint(0.40f, 0.55f), MapPoint(0.38f, 0.71f)), listOf("I", "H", "S"), listOf(" ")),
-    CampusBuilding("U", "BALAY ALUMNI (BLDG U)", "ADMINISTRATION", "administration", MapPoint(0.25f, 0.78f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.50f, 0.50f), MapPoint(0.40f, 0.55f), MapPoint(0.30f, 0.70f), MapPoint(0.25f, 0.78f)), listOf("I", "H", "S"), listOf(" ")),
+    CampusBuilding("U", "BALAY ALUMNI (BLDG U)", "ADMINISTRATION", "administration", MapPoint(0.23f, 0.76f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.50f, 0.50f), MapPoint(0.40f, 0.55f), MapPoint(0.30f, 0.70f), MapPoint(0.23f, 0.76f)), listOf("I", "H", "S"), listOf(" ")),
     CampusBuilding("V", "THREE STOREY CON BUILDING (BLDG V)", "COLLEGE OF NURSING", "nursing", MapPoint(0.32f, 0.80f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.50f, 0.50f), MapPoint(0.40f, 0.55f), MapPoint(0.32f, 0.80f)), listOf("I", "H", "S"), listOf(" ")),
     CampusBuilding("W", "FOUR STOREY CCJS BUILDING (BLDG W)", "COLLEGE OF CRIMINAL JUSTICE AND SCIENCES", "criminal_justice", MapPoint(0.40f, 0.82f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.50f, 0.50f), MapPoint(0.42f, 0.70f), MapPoint(0.40f, 0.82f)), listOf("I", "H", "S"), listOf(" ")),
-    CampusBuilding("X", "PROPOSED CCJS EXPANSION BUILDING (BLDG X)", "COLLEGE OF CRIMINAL JUSTICE AND SCIENCES", "criminal_justice", MapPoint(0.22f, 0.84f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.50f, 0.50f), MapPoint(0.40f, 0.55f), MapPoint(0.30f, 0.70f), MapPoint(0.25f, 0.78f), MapPoint(0.22f, 0.84f)), listOf("I", "H", "S"), listOf(" ")),
+    CampusBuilding("X", "PROPOSED CCJS EXPANSION BUILDING (BLDG X)", "COLLEGE OF CRIMINAL JUSTICE AND SCIENCES", "criminal_justice", MapPoint(0.22f, 0.84f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.50f, 0.50f), MapPoint(0.40f, 0.55f), MapPoint(0.30f, 0.70f), MapPoint(0.23f, 0.76f), MapPoint(0.22f, 0.84f)), listOf("I", "H", "S"), listOf(" ")),
     CampusBuilding("Y", "NSTP AREA (BLDG Y)", "NATIONAL SERVICE TRAINING PROGRAM", "nstp", MapPoint(0.38f, 0.87f), listOf(MapPoint(0.60f, 0.54f), MapPoint(0.50f, 0.50f), MapPoint(0.42f, 0.70f), MapPoint(0.38f, 0.87f)), listOf("I", "H", "S"), listOf(" "))
 )
 
+/**
+ * Screen: University Map screen where users search campus infrastructure, filter buildings by department category, tap building markers to view visual routing from Main Gate, and explore pinch-to-zoom interactive Canvas map navigation.
+ * States: Loaded (populated building list and interactive canvas map), Route Preview Sheet (showing visual route and walking directions or "Route Not Available" state).
+ * Connects to: Office Detail (Routes.OFFICE_DETAIL).
+ * UI track: Stateful screen hoisting selected building (rememberSaveable) and search query (rememberSaveable). Uses Material 3 LazyColumn, ChoiceChipRow, ModalBottomSheet, Canvas drawing, and transformable canvas gestures via MapViewModel.
+ * Logic track: ViewModel (MapViewModel) managing zoom scale, pan offset, selected category, and target building code.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UniversityMapScreen(
@@ -167,14 +174,17 @@ fun UniversityMapScreen(
     modifier: Modifier = Modifier,
     viewModel: MapViewModel = viewModel()
 ) {
+    // [STATE] Saved building code and search query hoisted in rememberSaveable.
     var savedBuildingCode by rememberSaveable { mutableStateOf<String?>(null) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val targetCode = viewModel.routeTargetBuildingCode ?: savedBuildingCode
 
+    // [LOGIC] Looks up target campus building for route preview.
     val routeTargetBuilding = remember(targetCode) {
         targetCode?.let { code -> campusBuildings.firstOrNull { it.code == code } }
     }
 
+    // [LOGIC] Derived state filtering buildings by category and search query.
     val filteredBuildings = remember(viewModel.selectedCategoryName, searchQuery) {
         campusBuildings.filter { building ->
             (viewModel.selectedCategoryName == null || building.categoryName == viewModel.selectedCategoryName) &&
@@ -194,6 +204,7 @@ fun UniversityMapScreen(
             onCategorySelect = viewModel::onSelectCategory,
             buildings = filteredBuildings,
             onSelectBuilding = { building ->
+                // [DEMO] Tap building card -> onSelectBuilding() -> sets route target building in ViewModel -> opens route sheet.
                 savedBuildingCode = building.code
                 viewModel.onSelectBuildingCode(building.code)
             }
@@ -347,6 +358,7 @@ private fun CustomRouteMapSheet(
     val office = CampusData.office(building.officeId)
     val legendCat = mapLegendCategories.firstOrNull { it.name == building.categoryName }
     val categoryColor = legendCat?.color ?: MaterialTheme.colorScheme.primary
+    // [STATE] Transformable state for pinch-to-zoom and pan gestures on Canvas map.
     val transformState = rememberTransformableState { zoomChange, offsetChange, _ ->
         viewModel.updateTransform(zoomChange, offsetChange)
     }
@@ -391,7 +403,7 @@ private fun CustomRouteMapSheet(
             val w = maxWidth
             val h = maxHeight
 
-            // 1. Draw Background Elements (Oval and Roads)
+            // 1. Draw Background Elements (Oval and Roads via Canvas)
             Canvas(modifier = Modifier.fillMaxSize()) {
                 drawOval(
                     color = Color(0xFF4CAF50),
@@ -457,7 +469,7 @@ private fun CustomRouteMapSheet(
                 }
             }
 
-            // 3. Draw Route Line if waypoints are not empty
+            // 3. Draw Route Dashed Line via Canvas
             if (building.waypoints.isNotEmpty()) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val path = Path().apply {
@@ -519,6 +531,7 @@ private fun CustomRouteMapSheet(
 
         Spacer(Modifier.height(16.dp))
 
+        // [EDGE] "Route Not Available" state displayed when detailed walking directions are absent.
         if (building.landmarksToPass.isEmpty()) {
             CampusCard(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

@@ -68,6 +68,7 @@ import com.example.campusassist.util.dialNumber
 import androidx.compose.ui.res.stringResource
 import com.example.campusassist.R
 
+/** Sorts emergency hotlines by urgency tone (ERROR first, then PRIMARY, SECONDARY, TERTIARY, NEUTRAL). */
 private fun List<Hotline>.sortedByUrgency(): List<Hotline> = sortedBy { hotline ->
     when (hotline.tone) {
         Tone.ERROR -> 0
@@ -78,6 +79,13 @@ private fun List<Hotline>.sortedByUrgency(): List<Hotline> = sortedBy { hotline 
     }
 }
 
+/**
+ * Screen: Emergency and Safety screen providing instant offline access to campus hotlines, SOS security call FAB, assembly points, safety tips, and action protocols.
+ * States: Loaded (populated hotlines and emergency protocols), Empty (when emergency hotlines are unavailable in database).
+ * Connects to: Staff edit hotline route (Routes.STAFF_EDIT), phone dialer intent (dialNumber).
+ * UI track: Stateful emergency screen hoisting expanded protocol state (rememberSaveable), safety tips collapse state (rememberSaveable), and Floating Action Button (SOS). Uses Material 3 LazyColumn, ExtendedFloatingActionButton, CampusCard, and AlertDialog.
+ * Logic track: Immutable static CampusData hotlines and protocols, phone dialer intent via ACTION_DIAL (no telephony permission required).
+ */
 @Composable
 fun EmergencyScreen(
     contentPadding: PaddingValues,
@@ -87,12 +95,15 @@ fun EmergencyScreen(
     onEditHotline: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
+    // [STATE] Expanded emergency protocol ID hoisted in rememberSaveable.
     var expandedProtocol by rememberSaveable { mutableStateOf<String?>(CampusData.protocols.firstOrNull()?.id) }
+    // [LOGIC] Groups and sorts hotlines by urgency.
     val groupedHotlines = remember {
         CampusData.hotlines.groupBy { it.group }.mapValues { (_, list) -> list.sortedByUrgency() }
     }
 
     Box(modifier) {
+        // [EDGE] Handles empty hotline directory gracefully.
         if (CampusData.hotlines.isEmpty()) {
             EmptyState(
                 icon = Icons.Filled.Emergency,
@@ -138,6 +149,7 @@ fun EmergencyScreen(
                             HotlineCard(
                                 hotline = hotline,
                                 onDial = { number ->
+                                    // [DEMO] Tap Hotline button -> dialNumber() intent launched (ACTION_DIAL, no permission needed).
                                     context.dialNumber(number) { errorMsg ->
                                         onShowSnackbar?.invoke(errorMsg)
                                     }
@@ -163,6 +175,7 @@ fun EmergencyScreen(
                     ProtocolAccordion(
                         protocol = protocol,
                         expanded = expandedProtocol == protocol.id,
+                        // [DEMO] Tap protocol accordion -> toggles expandedProtocol state -> expands protocol steps.
                         onToggle = { expandedProtocol = if (expandedProtocol == protocol.id) null else protocol.id },
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
@@ -189,9 +202,10 @@ fun EmergencyScreen(
             }
         }
 
-        // Material 3 Extended FAB: High-visibility one-tap SOS call to Security Guard.
+        // [UI] Material 3 Extended FAB: High-visibility one-tap SOS security call button.
         ExtendedFloatingActionButton(
             onClick = {
+                // [DEMO] Tap SOS Security FAB -> finds security guard hotline number -> launches dialNumber() intent.
                 val securityNum = CampusData.hotlines.find { it.name.contains("Security Guard", ignoreCase = true) }?.numbers?.firstOrNull() ?: ""
                 if (securityNum.isNotEmpty()) {
                     context.dialNumber(securityNum) { errorMsg ->
@@ -277,6 +291,7 @@ private fun HotlineCard(
             }
             if (isStaffSessionActive && onEditHotline != null) {
                 OutlinedButton(
+                    // [DEMO] Staff clicks Edit hotline -> onEditHotline callback -> navigates to staff edit screen.
                     onClick = { onEditHotline(hotline.id) },
                     modifier = Modifier.height(32.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
@@ -290,6 +305,7 @@ private fun HotlineCard(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             hotline.numbers.forEach { number ->
                 Button(
+                    // [DEMO] Tap hotline number button -> onDial() intent launched.
                     onClick = { onDial(number) },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -378,6 +394,7 @@ private fun ProtocolAccordion(
 
 @Composable
 private fun SafetyTipsCard(modifier: Modifier = Modifier) {
+    // [STATE] Expanded safety tips card state hoisted in rememberSaveable.
     var expanded by rememberSaveable { mutableStateOf(false) }
     val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
 

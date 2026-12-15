@@ -12,16 +12,18 @@ import kotlinx.coroutines.flow.map
 import java.time.LocalTime
 
 /**
- * Single source of truth for user data. The read-only campus content lives in [CampusData];
- * everything the user changes (pins, checklist progress, searches, staff overrides) is persisted with Room.
+ * Single source of truth for user data and persistence.
+ * Read-only bundled content lives in [CampusData], while user changes (pins, checklists, searches, staff overrides) are persisted in Room.
  */
 class CampusRepository(private val dao: CampusDao) {
 
+    // [LOGIC] Room Flow query mapping valid pinned office IDs.
     val pinnedOfficeIds: Flow<Set<String>> = dao.observePinnedOfficeIds().map { ids ->
         val validIds = CampusData.offices.map { it.id }.toSet()
         ids.mapNotNull { if (it in validIds) it else null }.toCollection(LinkedHashSet())
     }
 
+    // [LOGIC] Room Flow query mapping valid checked requirements.
     val checkedRequirements: Flow<Set<String>> = dao.observeCheckedRequirements().map { keys ->
         val validKeys = mutableSetOf<String>()
         CampusData.services.forEach { service ->
@@ -32,8 +34,10 @@ class CampusRepository(private val dao: CampusDao) {
         keys.mapNotNull { if (it in validKeys) it else null }.toSet()
     }
 
+    // [LOGIC] Room Flow query observing recent search queries.
     val recentSearches: Flow<List<String>> = dao.observeRecentSearches(MAX_RECENT_SEARCHES)
 
+    // [LOGIC] Combines static CampusData offices with Room office hours overrides.
     val officesFlow: Flow<List<Office>> = dao.observeOfficeHoursOverrides().map { overrides ->
         val overrideMap = overrides.associateBy { it.officeId }
         CampusData.offices.map { office ->
@@ -58,6 +62,7 @@ class CampusRepository(private val dao: CampusDao) {
         }
     }
 
+    // [LOGIC] Combines static CampusData hotlines with Room hotline number overrides.
     val hotlinesFlow: Flow<List<Hotline>> = dao.observeHotlineOverrides().map { overrides ->
         val overrideMap = overrides.associateBy { it.hotlineId }
         CampusData.hotlines.map { hotline ->
@@ -75,6 +80,7 @@ class CampusRepository(private val dao: CampusDao) {
         }
     }
 
+    // [LOGIC] Room Flow query observing audit log entries.
     val auditLogsFlow: Flow<List<AuditLogEntity>> = dao.observeAuditLogs()
 
     suspend fun togglePin(officeId: String) = dao.togglePin(officeId)

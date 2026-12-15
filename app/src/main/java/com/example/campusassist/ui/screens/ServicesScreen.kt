@@ -69,11 +69,18 @@ import com.example.campusassist.ui.components.NumberedStep
 import com.example.campusassist.ui.components.Overline
 import com.example.campusassist.ui.components.TagPill
 
-/** Key used to store a checked requirement: "serviceId#requirementId". */
+/** Formats unique key used to store a checked requirement in Room: "serviceId#requirementId". */
 fun requirementKey(serviceId: String, requirementId: String) = "$serviceId#$requirementId"
 
 private const val HEADER_ITEMS = 3
 
+/**
+ * Screen: Services screen where users explore campus services and procedures, track document requirements with a live progress bar, check off items stored in Room database, and view clearance routes.
+ * States: Loaded (populated service list with checklist items), Empty (no matching campus services for query/category), Error (none, offline cache).
+ * Connects to: Office Detail (Routes.OFFICE_DETAIL), Multi-stop map dialog.
+ * UI track: Stateful screen hoisting search query (rememberSaveable), category filter (rememberSaveable), expanded service IDs (rememberSaveable), and target service auto-scroll (LaunchedEffect with rememberLazyListState). Uses Material 3 LazyColumn, ChoiceChipRow, Checkbox, LinearProgressIndicator, and AlertDialog.
+ * Logic track: Room Flow queries observing checked requirements via checkedRequirements set, suspend callbacks for requirement toggling (onToggleRequirement), auto-scrolling with LaunchedEffect(initialServiceId).
+ */
 @Composable
 fun ServicesScreen(
     initialServiceId: String?,
@@ -83,6 +90,7 @@ fun ServicesScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier
 ) {
+    // [STATE] Search query, category filter, and expanded service IDs hoisted in rememberSaveable.
     var query by rememberSaveable { mutableStateOf("") }
     var categoryName by rememberSaveable { mutableStateOf<String?>(null) }
     var expandedIds by rememberSaveable {
@@ -90,12 +98,13 @@ fun ServicesScreen(
     }
     var mapService by rememberSaveable { mutableStateOf<String?>(null) }
     val category = categoryName?.let { ServiceCategory.valueOf(it) }
+    // [LOGIC] Derived state: filters services based on query and category.
     val results = remember(query, category) {
         CampusData.services.filter { it.matches(query) && (category == null || it.category == category) }
     }
     val listState = rememberLazyListState()
 
-    // When opened from the dashboard with a specific service, scroll straight to it.
+    // [LOGIC] LaunchedEffect auto-scrolls to target service item when opened from dashboard with initialServiceId.
     LaunchedEffect(initialServiceId) {
         val index = results.indexOfFirst { it.id == initialServiceId }
         if (index >= 0) listState.animateScrollToItem(index + HEADER_ITEMS)
@@ -110,6 +119,7 @@ fun ServicesScreen(
         item {
             CampusSearchField(
                 query = query,
+                // [DEMO] Type query -> updates query state -> filters service list.
                 onQueryChange = { query = it },
                 placeholder = "Search ID, transcript, clearance…",
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
@@ -136,11 +146,13 @@ fun ServicesScreen(
             ChoiceChipRow(
                 items = filters,
                 selected = category,
+                // [DEMO] Tap service category chip -> updates categoryName state -> filters services.
                 onSelected = { categoryName = it?.name },
                 label = { it?.label ?: "All Services" },
                 icon = { if (it == null) Icons.Filled.DoneAll else null }
             )
         }
+        // [EDGE] Empty state shown when filter yields no matching services.
         if (results.isEmpty()) {
             item {
                 EmptyState(
@@ -148,6 +160,7 @@ fun ServicesScreen(
                     title = "No services found",
                     message = "Try searching for different keywords like 'ID', 'Transcript', 'Health', or 'Clearance'.",
                     actionLabel = "Clear Filters",
+                    // [DEMO] Tap Clear Filters -> query and category cleared.
                     onAction = { query = ""; categoryName = null }
                 )
             }
@@ -156,12 +169,14 @@ fun ServicesScreen(
             ServiceCard(
                 service = service,
                 expanded = service.id in expandedIds,
+                // [DEMO] Tap service card -> toggles expandedIds state -> expands service details.
                 onToggleExpanded = {
                     expandedIds = if (service.id in expandedIds) expandedIds - service.id else expandedIds + service.id
                 },
                 checkedRequirements = checkedRequirements,
                 onToggleRequirement = onToggleRequirement,
                 onOpenOffice = onOpenOffice,
+                // [DEMO] Tap Multi-Stop Campus Navigation Map -> mapService = service.id -> opens route dialog.
                 onShowMap = { mapService = service.id },
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
@@ -190,6 +205,9 @@ fun ServicesScreen(
     }
 }
 
+/**
+ * Service card composable rendering service summary, duration/fee tags, and expanding to show single-office checklist requirements or multi-stop clearance route.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ServiceCard(
@@ -230,6 +248,9 @@ private fun ServiceCard(
     }
 }
 
+/**
+ * Content for single-office services displaying office location, interactive requirement checklist with live progress bar stored in Room, and step-by-step procedure.
+ */
 @Composable
 private fun SingleOfficeContent(
     service: CampusService,
@@ -249,7 +270,10 @@ private fun SingleOfficeContent(
                     Text(service.locationNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            FilledTonalIconButton(onClick = { onOpenOffice(service.officeId) }) {
+            FilledTonalIconButton(
+                // [DEMO] Tap office location button -> onOpenOffice() -> navigates to Office Detail.
+                onClick = { onOpenOffice(service.officeId) }
+            ) {
                 Icon(Icons.Filled.NearMe, contentDescription = "Open ${service.officeName}")
             }
         }
@@ -264,6 +288,7 @@ private fun SingleOfficeContent(
         TagPill(Tag("$readyCount / ${service.requirements.size} ready", tone = if (readyCount == service.requirements.size) Tone.SECONDARY else Tone.NEUTRAL))
     }
     Spacer(Modifier.height(6.dp))
+    // [UI] Linear progress bar reflecting completion ratio of requirements checked off in Room database.
     LinearProgressIndicator(
         progress = { if (service.requirements.isEmpty()) 0f else readyCount / service.requirements.size.toFloat() },
         modifier = Modifier.fillMaxWidth(),
@@ -277,6 +302,7 @@ private fun SingleOfficeContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                // [DEMO] Tap requirement checkbox -> onToggleRequirement(key) -> Room insert/delete -> UI progress updates.
                 .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggleRequirement(key) }),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -302,6 +328,9 @@ private fun SingleOfficeContent(
     }
 }
 
+/**
+ * Content for multi-office services displaying involved offices, sequential clearance route steps, and button to view multi-stop navigation map.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MultiOfficeContent(service: CampusService, onOpenOffice: (String) -> Unit, onShowMap: () -> Unit) {
@@ -326,7 +355,11 @@ private fun MultiOfficeContent(service: CampusService, onOpenOffice: (String) ->
                 badgeColor = MaterialTheme.colorScheme.secondary,
                 trailing = step.officeId?.let { officeId ->
                     {
-                        IconButton(onClick = { onOpenOffice(officeId) }, modifier = Modifier.size(32.dp)) {
+                        IconButton(
+                            // [DEMO] Tap office pin on clearance route -> onOpenOffice() -> navigates to Office Detail.
+                            onClick = { onOpenOffice(officeId) },
+                            modifier = Modifier.size(32.dp)
+                        ) {
                             Icon(Icons.Filled.PinDrop, contentDescription = "Locate office", tint = MaterialTheme.colorScheme.secondary)
                         }
                     }

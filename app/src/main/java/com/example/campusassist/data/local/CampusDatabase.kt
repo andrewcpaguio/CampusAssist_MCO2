@@ -7,12 +7,18 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
+/**
+ * Migration from version 1 to 2 (maintains schema compatibility).
+ */
 val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
-        // Version 1 to 2 migration (schema remains compatible, exportSchema = true enabled)
+        // Version 1 to 2 migration
     }
 }
 
+/**
+ * Migration from version 2 to 3 adding tables for staff overrides and audit logs.
+ */
 val MIGRATION_2_3 = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `office_hours_override` (`officeId` TEXT NOT NULL, `opensAt` TEXT, `closesAt` TEXT, `note` TEXT, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`officeId`))")
@@ -21,6 +27,9 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+/**
+ * Room database abstract class defining entities, version number (3), and singleton instance creation.
+ */
 @Database(
     entities = [
         PinnedOfficeEntity::class,
@@ -41,6 +50,7 @@ abstract class CampusDatabase : RoomDatabase() {
         @Volatile
         private var instance: CampusDatabase? = null
 
+        // [LOGIC] Thread-safe singleton database builder with migrations.
         fun getDatabase(context: Context): CampusDatabase =
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(context.applicationContext, CampusDatabase::class.java, "campus_assist.db")

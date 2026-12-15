@@ -37,15 +37,24 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * Screen: Audit Log screen where verified staff view an immutable, tamper-evident record of all staff edits, logins, failures, and lockouts, with options to revert overrides back to default CampusData.
+ * States: Loaded (list of audit log entries), Empty (no audit log entries recorded yet).
+ * Connects to: Staff Dashboard (Routes.STAFF_DASHBOARD).
+ * UI track: Stateful screen collecting audit logs flow from CampusViewModel via collectAsStateWithLifecycle. Uses Material 3 LazyColumn, CampusCard, and OutlinedButton.
+ * Logic track: Room Flow query observing audit_log table, revert actions triggering revertOfficeHours or revertHotline.
+ */
 @Composable
 fun AuditLogScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     viewModel: CampusViewModel = viewModel(factory = CampusViewModel.Factory)
 ) {
+    // [LOGIC] Collects audit logs reactive Flow from Room repository.
     val auditLogs by viewModel.auditLogs.collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
 
+    // [EDGE] Empty state shown when audit log table contains no entries.
     if (auditLogs.isEmpty()) {
         EmptyState(
             icon = Icons.Filled.History,
@@ -71,9 +80,11 @@ fun AuditLogScreen(
             items(auditLogs, key = { it.id }) { log ->
                 AuditLogItemCard(
                     log = log,
+                    // [DEMO] Click Revert on hours edit -> revertOfficeHours() -> Room override delete & audit log entry recorded.
                     onRevertHours = { target ->
                         scope.launch { viewModel.revertOfficeHours(target) }
                     },
+                    // [DEMO] Click Revert on hotline edit -> revertHotline() -> Room override delete & audit log entry recorded.
                     onRevertHotline = { target ->
                         scope.launch { viewModel.revertHotline(target) }
                     },

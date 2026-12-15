@@ -76,7 +76,6 @@ import com.example.campusassist.ui.components.PulsingDot
 import com.example.campusassist.ui.components.SectionHeader
 import com.example.campusassist.ui.components.TagPill
 import com.example.campusassist.util.dialNumber
-import com.example.campusassist.util.dialNumber
 import com.example.campusassist.util.canResolveEmail
 import com.example.campusassist.util.sendEmail
 import com.example.campusassist.util.rememberCurrentTime
@@ -86,6 +85,13 @@ import androidx.compose.ui.res.stringResource
 import com.example.campusassist.R
 import androidx.compose.material3.OutlinedButton
 
+/**
+ * Screen: Office Detail view showing complete information for a selected campus office, including direct directory contacts, operating schedule with open/closed status indicator, landmark notes, rooms by floor, handled services with expandable descriptions, wayfinding route steps, floor diagrams, and report-wrong-information email generator.
+ * States: Loaded (complete office details), Empty / Not Found (when officeId is invalid or missing).
+ * Connects to: Back navigation, Staff Edit hours (Routes.STAFF_EDIT), email draft intent (sendEmail), phone dialer intent (dialNumber).
+ * UI track: Stateful detail screen hoisting expanded services state (rememberSaveable), floor diagram dialog (rememberSaveable), and bookmark status. Uses Material 3 LazyColumn, CampusCard, ScheduleCard, LandmarkCard, HandledServiceItem, and AlertDialog.
+ * Logic track: Immutable office lookup via CampusData.office(officeId), Room bookmark operations, coroutines for intent launching.
+ */
 @Composable
 fun OfficeDetailScreen(
     officeId: String,
@@ -97,7 +103,9 @@ fun OfficeDetailScreen(
     isStaffSessionActive: Boolean = false,
     onEditHours: (() -> Unit)? = null
 ) {
+    // [LOGIC] Looks up immutable static office data by ID.
     val office = remember(officeId) { CampusData.office(officeId) }
+    // [EDGE] Handles missing or invalid office ID gracefully by showing EmptyState.
     if (office == null) {
         EmptyState(
             icon = Icons.Filled.SearchOff,
@@ -111,6 +119,7 @@ fun OfficeDetailScreen(
     }
 
     val context = LocalContext.current
+    // [STATE] Expanded services indices hoisted in rememberSaveable surviving rotation.
     var expandedServices by rememberSaveable(officeId) { mutableStateOf(setOf<Int>()) }
     var showDiagram by rememberSaveable { mutableStateOf(false) }
 
@@ -135,6 +144,7 @@ fun OfficeDetailScreen(
                     modifier = Modifier.weight(1f)
                 )
                 TextButton(onClick = {
+                    // [DEMO] Tap Save Pin -> onToggleBookmark() -> Room DB update -> toast notification.
                     onToggleBookmark()
                     Toast.makeText(
                         context,
@@ -176,11 +186,13 @@ fun OfficeDetailScreen(
                     }
                     if (hasPhone) {
                         if (needsDivider) HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh)
+                        // [DEMO] Tap phone row -> dialNumber() intent launched.
                         ContactRow(Icons.Filled.Call, "Phone Ext", office.phoneLabel) { context.dialNumber(office.phoneNumber) }
                         needsDivider = true
                     }
                     if (hasEmail) {
                         if (needsDivider) HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh)
+                        // [DEMO] Tap email row -> sendEmail() intent launched.
                         ContactRow(Icons.Filled.Mail, "Email Desk", office.email) { context.sendEmail(office.email, "Inquiry: ${office.name}") }
                     }
                 }
@@ -291,6 +303,7 @@ fun OfficeDetailScreen(
             HandledServiceItem(
                 service = service,
                 expanded = index in expandedServices,
+                // [DEMO] Tap service item -> toggles expanded state -> expands service description.
                 onToggle = { expandedServices = if (index in expandedServices) expandedServices - index else expandedServices + index },
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
@@ -326,12 +339,14 @@ fun OfficeDetailScreen(
                 }
                 Spacer(Modifier.height(16.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    // [DEMO] Tap View Floor Diagram -> showDiagram = true -> opens floor diagram AlertDialog.
                     Button(onClick = { showDiagram = true }, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Filled.Map, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("View Floor Diagram")
                     }
                     Spacer(Modifier.width(8.dp))
+                    // [DEMO] Tap Share icon -> shareText() intent launched.
                     FilledTonalIconButton(onClick = { context.shareText(office.name, office.shareSummary()) }) {
                         Icon(Icons.Filled.Share, contentDescription = "Share office details")
                     }
@@ -340,10 +355,12 @@ fun OfficeDetailScreen(
         }
         item {
             val reportEmail = office.email.ifBlank { "support@nwssu.edu.ph" }
+            // [EDGE] Hides Report Wrong Information button if no email client app is available on device.
             if (context.canResolveEmail(reportEmail)) {
                 val subject = stringResource(R.string.report_email_subject, office.name)
                 val body = stringResource(R.string.report_email_body, office.name)
                 OutlinedButton(
+                    // [DEMO] Tap Report wrong info -> sendEmail() intent launched with prefilled correction template.
                     onClick = { context.sendEmail(reportEmail, subject, body) },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -395,6 +412,7 @@ private fun ScheduleCard(
     onEditHours: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    // [LOGIC] Evaluates whether office is currently open at current time.
     val isOpen = office.hours.isOpenAt(rememberCurrentTime())
     CampusCard(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -403,6 +421,7 @@ private fun ScheduleCard(
             Text("Operating Schedule", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             if (isStaffSessionActive && onEditHours != null) {
                 androidx.compose.material3.OutlinedButton(
+                    // [DEMO] Staff clicks Edit hours -> onEditHours callback -> navigates to staff edit screen.
                     onClick = onEditHours,
                     modifier = Modifier.height(32.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
@@ -415,6 +434,7 @@ private fun ScheduleCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PulsingDot(if (isOpen) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error)
                 Spacer(Modifier.width(6.dp))
+                // [UI] "Open Now" or "Closed" badge with clock status indicator.
                 TagPill(Tag(if (isOpen) "Open Now" else "Closed", tone = tone))
             }
         }

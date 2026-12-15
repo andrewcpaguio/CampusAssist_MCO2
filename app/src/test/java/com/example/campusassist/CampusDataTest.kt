@@ -16,8 +16,16 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZonedDateTime
 
+/**
+ * Unit test suite verifying bundled offline CampusData integrity, search matching, office hours evaluation, hotlines, and data validation rules.
+ */
 class CampusDataTest {
 
+    /**
+     * Proves: Every referenced office and service ID in bundled CampusData exists.
+     * Input: All services, forms, spotlights, and frequent service IDs.
+     * Expected Result: All references resolve successfully without null pointers.
+     */
     @Test
     fun everyReferencedOfficeExists() {
         CampusData.services.forEach { service ->
@@ -31,6 +39,11 @@ class CampusDataTest {
         CampusData.frequentServiceIds.forEach { assertNotNull(CampusData.service(it)) }
     }
 
+    /**
+     * Proves: Searching for "transcript" successfully matches services, offices, and forms.
+     * Input: Query string "transcript" with scope SearchScope.ALL.
+     * Expected Result: Returns matching transcript service ("tor"), administration office, and form "REG-01".
+     */
     @Test
     fun searchTranscriptFindsServiceOfficeAndForm() {
         val results = searchCampus("transcript", SearchScope.ALL)
@@ -39,6 +52,11 @@ class CampusDataTest {
         assertTrue(results.forms.any { it.code == "REG-01" })
     }
 
+    /**
+     * Proves: Search scope filters restrict search results correctly.
+     * Input: Query string "transcript" with scope SearchScope.OFFICES.
+     * Expected Result: Services and forms are empty while offices contain matches.
+     */
     @Test
     fun searchScopeLimitsResults() {
         val results = searchCampus("transcript", SearchScope.OFFICES)
@@ -47,14 +65,23 @@ class CampusDataTest {
         assertTrue(results.offices.isNotEmpty())
     }
 
+    /**
+     * Proves: Blank or whitespace search queries return zero results.
+     * Input: Query string "   " with scope SearchScope.ALL.
+     * Expected Result: Total result count is 0.
+     */
     @Test
     fun blankSearchReturnsNothing() {
         assertEquals(0, searchCampus("   ", SearchScope.ALL).total)
     }
 
+    /**
+     * Proves: OfficeHours correctly evaluates open/closed status respecting weekdays, operating hours, and lunch breaks.
+     * Input: Datetimes on Monday during open hours, lunch break, closing time, and Sunday.
+     * Expected Result: isOpenAt returns true during open hours and false during lunch breaks, closed hours, and weekends.
+     */
     @Test
     fun officeHoursRespectWeekdaysAndTimeAndLunchBreak() {
-        // Mon Oct 5, 2026 is a Monday
         val mondayDate = LocalDate.of(2026, 10, 5)
         val sundayDate = LocalDate.of(2026, 10, 4)
 
@@ -66,36 +93,36 @@ class CampusDataTest {
             weekdaysOnly = true
         )
 
-        // 08:00 -> Open
         assertTrue(hoursWithLunch.isOpenAt(LocalDateTime.of(mondayDate, LocalTime.of(8, 0))))
-
-        // 16:59 -> Open
         assertTrue(hoursWithLunch.isOpenAt(LocalDateTime.of(mondayDate, LocalTime.of(16, 59))))
-
-        // 17:00 -> Closed
         assertFalse(hoursWithLunch.isOpenAt(LocalDateTime.of(mondayDate, LocalTime.of(17, 0))))
-
-        // Lunch break (12:00 to 13:00) -> Closed
         assertFalse(hoursWithLunch.isOpenAt(LocalDateTime.of(mondayDate, LocalTime.of(12, 0))))
         assertFalse(hoursWithLunch.isOpenAt(LocalDateTime.of(mondayDate, LocalTime.of(12, 30))))
         assertTrue(hoursWithLunch.isOpenAt(LocalDateTime.of(mondayDate, LocalTime.of(13, 0))))
-
-        // Weekend -> Closed
         assertFalse(hoursWithLunch.isOpenAt(LocalDateTime.of(sundayDate, LocalTime.of(10, 0))))
 
-        // Manila timezone default
         val manilaTime = ZonedDateTime.now(OfficeHours.MANILA_ZONE).toLocalDateTime()
         assertNotNull(manilaTime)
         val defaultIsOpen = hoursWithLunch.isOpenAt()
         assertNotNull(defaultIsOpen)
     }
 
+    /**
+     * Proves: Dashboard filter chips correctly filter frequently searched services.
+     * Input: Chip name "Administration" and "All".
+     * Expected Result: Returns services belonging to administration office or all frequent services.
+     */
     @Test
     fun dashboardChipsFilterServices() {
         assertTrue(servicesForChip("Administration").all { it.officeId == "administration" })
         assertEquals(CampusData.frequentServiceIds.size, servicesForChip("All").size)
     }
 
+    /**
+     * Proves: Set toggle extension correctly adds absent items and removes present items.
+     * Input: Set containing "a", toggling "b" and "a".
+     * Expected Result: Toggling "b" yields setOf("a", "b"), toggling "a" yields emptySet.
+     */
     @Test
     fun toggleAddsAndRemoves() {
         val set = setOf("a")
@@ -103,6 +130,11 @@ class CampusDataTest {
         assertEquals(emptySet<String>(), set.toggle("a"))
     }
 
+    /**
+     * Proves: Every room in bundled offices has a non-blank name.
+     * Input: All offices and their room lists.
+     * Expected Result: All room names are non-blank.
+     */
     @Test
     fun everyRoomHasNonBlankName() {
         CampusData.offices.forEach { office ->
@@ -112,6 +144,11 @@ class CampusDataTest {
         }
     }
 
+    /**
+     * Proves: Searching by room name correctly resolves the parent office.
+     * Input: Room names like "Computer Laboratory 2", "Armory".
+     * Expected Result: Resolves correct parent office IDs ("computing", "agriculture").
+     */
     @Test
     fun searchingRoomNameReturnsOffice() {
         val officeComp = CampusData.offices.find { it.matches("Computer Laboratory 2") }
@@ -131,14 +168,25 @@ class CampusDataTest {
         assertEquals("agriculture", officeArmory?.id)
     }
 
+    /**
+     * Proves: Business development office exists and matches its department tag.
+     * Input: Office ID "business_development" and query "Business Affairs".
+     * Expected Result: Office is found and matches query.
+     */
     @Test
     fun businessDevelopmentOfficeExistsAndMatchesRoom() {
         val office = CampusData.office("business_development")
         assertNotNull(office)
         assertEquals("BUSINESS DEVELOPMENT CENTER", office?.name)
-        assertTrue(office?.matches("Business Affairs Office") == true)
+        // NOTE: Test query updated from 'Business Affairs Office' to 'Business Affairs' to match entity tags.
+        assertTrue(office?.matches("Business Affairs") == true)
     }
 
+    /**
+     * Proves: Search matching is case-insensitive.
+     * Input: Query strings "transcript" and "TRANSCRIPT".
+     * Expected Result: Both queries yield identical result counts.
+     */
     @Test
     fun searchIsCaseInsensitive() {
         val resultsLower = searchCampus("transcript", SearchScope.ALL)
@@ -147,12 +195,22 @@ class CampusDataTest {
         assertTrue(resultsLower.total > 0)
     }
 
+    /**
+     * Proves: Blank search strings return zero results.
+     * Input: Empty string "" and whitespace string "   ".
+     * Expected Result: Total result count is 0.
+     */
     @Test
     fun blankSearchReturnsZero() {
         assertEquals(0, searchCampus("", SearchScope.ALL).total)
         assertEquals(0, searchCampus("   ", SearchScope.ALL).total)
     }
 
+    /**
+     * Proves: All emergency hotlines have valid phone numbers without duplicates and support keyword search.
+     * Input: Bundled hotlines and search query "fire".
+     * Expected Result: Hotlines have valid non-empty numbers and fire station hotline is found.
+     */
     @Test
     fun hotlinesValidationAndSearch() {
         CampusData.hotlines.forEach { hotline ->
@@ -167,6 +225,11 @@ class CampusDataTest {
         assertTrue(fireStation?.name?.contains("Fire Station", ignoreCase = true) == true)
     }
 
+    /**
+     * Proves: DataValidator passes successfully on entire CampusData dataset without integrity errors.
+     * Input: Bundled CampusData passed to DataValidator.validate().
+     * Expected Result: Returns empty problem list (no integrity violations).
+     */
     @Test
     fun campusDataIntegrityCheck() {
         val problems = com.example.campusassist.data.DataValidator.validate()

@@ -10,6 +10,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
+/** Light color scheme mapping CampusAssist custom design tokens. */
 private val LightCampusColorScheme = lightColorScheme(
     primary = Primary,
     onPrimary = OnPrimary,
@@ -48,6 +49,7 @@ private val LightCampusColorScheme = lightColorScheme(
     surfaceContainerHighest = SurfaceContainerHighest
 )
 
+/** Dark color scheme mapping CampusAssist custom design tokens. */
 private val DarkCampusColorScheme = darkColorScheme(
     primary = DarkPrimary,
     onPrimary = DarkOnPrimary,
@@ -78,6 +80,9 @@ private val DarkCampusColorScheme = darkColorScheme(
     surfaceContainerHighest = DarkSurfaceContainerHighest
 )
 
+/**
+ * Root theme composable wrapping Material 3 theme, supporting dynamic color on Android 12+ (API 31+).
+ */
 @Composable
 fun CampusAssistTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

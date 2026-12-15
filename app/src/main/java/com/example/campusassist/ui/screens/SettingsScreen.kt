@@ -50,10 +50,18 @@ import com.example.campusassist.data.BackupManager
 import com.example.campusassist.ui.SettingsViewModel
 import kotlinx.coroutines.launch
 
+/** Enum defining active data clearance confirmation dialog types. */
 enum class ClearDialogType {
     NONE, RECENT_SEARCHES, PINNED_OFFICES, CHECKLIST_PROGRESS, ALL_DATA
 }
 
+/**
+ * Screen: Settings and Privacy screen where users manage offline data controls (clearing recent searches, clearing pinned offices, resetting checklist progress, and clearing all app data), and perform backup data export and import operations via Storage Access Framework.
+ * States: Loaded (standard settings list), Confirmation Dialogs (for clearing data or restoring backup).
+ * Connects to: Staff mode navigation (onOpenStaffMode), Storage Access Framework file pickers.
+ * UI track: Stateful settings screen hoisting active confirmation dialog state (rememberSaveable) and pending import JSON state. Uses Material 3 LazyColumn / Column, Card, ListItem, and AlertDialog.
+ * Logic track: ViewModel (SettingsViewModel), SharedFlow user messages, Storage Access Framework (CreateDocument and OpenDocument).
+ */
 @Composable
 fun SettingsScreen(
     contentPadding: PaddingValues,
@@ -65,6 +73,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
+    // [STATE] Active confirmation dialog state hoisted in remember.
     var activeDialog by remember { mutableStateOf(ClearDialogType.NONE) }
 
     val msgSearchesCleared = stringResource(R.string.msg_recent_searches_cleared)
@@ -77,9 +86,11 @@ fun SettingsScreen(
     val successTemplate = stringResource(R.string.msg_import_success)
     val defaultBackupFilename = stringResource(R.string.backup_file_name)
 
+    // [STATE] Pending import JSON and summary text for confirmation dialog.
     var pendingImportJson by remember { mutableStateOf<String?>(null) }
     var importSummaryText by remember { mutableStateOf("") }
 
+    // [LOGIC] Storage Access Framework CreateDocument launcher for exporting backup JSON.
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
             scope.launch {
@@ -96,6 +107,7 @@ fun SettingsScreen(
         }
     }
 
+    // [LOGIC] Storage Access Framework OpenDocument launcher for importing backup JSON.
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             scope.launch {
@@ -115,6 +127,7 @@ fun SettingsScreen(
         }
     }
 
+    // [LOGIC] Collects one-time snackbar messages from SettingsViewModel.
     LaunchedEffect(Unit) {
         viewModel.userMessage.collect { message ->
             onShowSnackbar?.invoke(message)
@@ -171,6 +184,7 @@ fun SettingsScreen(
 
         // Action: Export my data
         Card(
+            // [DEMO] Tap Export my data -> exportLauncher.launch() -> SAF file picker opens.
             onClick = { exportLauncher.launch(defaultBackupFilename) },
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
@@ -192,6 +206,7 @@ fun SettingsScreen(
 
         // Action: Import my data
         Card(
+            // [DEMO] Tap Import my data -> importLauncher.launch() -> SAF file picker opens.
             onClick = { importLauncher.launch(arrayOf("application/json", "*/*")) },
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
@@ -276,6 +291,7 @@ fun SettingsScreen(
 
         // Action 4: Staff mode
         Card(
+            // [DEMO] Tap Staff mode -> onOpenStaffMode callback -> navigates to Staff Login or Dashboard.
             onClick = onOpenStaffMode,
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
@@ -338,6 +354,7 @@ fun SettingsScreen(
             text = { Text(stringResource(R.string.confirm_import_message, importSummaryText)) },
             confirmButton = {
                 TextButton(
+                    // [DEMO] Confirm backup restore -> viewModel.importData() -> Room database restored.
                     onClick = {
                         val json = pendingImportJson
                         pendingImportJson = null
@@ -365,6 +382,7 @@ fun SettingsScreen(
                 text = { Text(stringResource(R.string.confirm_clear_searches_message)) },
                 confirmButton = {
                     TextButton(
+                        // [DEMO] Confirm clear recent searches -> clearRecentSearches() -> Room delete.
                         onClick = {
                             activeDialog = ClearDialogType.NONE
                             viewModel.clearRecentSearches(msgSearchesCleared)
@@ -387,6 +405,7 @@ fun SettingsScreen(
                 text = { Text(stringResource(R.string.confirm_clear_pins_message)) },
                 confirmButton = {
                     TextButton(
+                        // [DEMO] Confirm clear pinned offices -> clearPinnedOffices() -> Room delete.
                         onClick = {
                             activeDialog = ClearDialogType.NONE
                             viewModel.clearPinnedOffices(msgPinsCleared)
@@ -409,6 +428,7 @@ fun SettingsScreen(
                 text = { Text(stringResource(R.string.confirm_reset_checklist_message)) },
                 confirmButton = {
                     TextButton(
+                        // [DEMO] Confirm reset checklist -> resetChecklistProgress() -> Room delete.
                         onClick = {
                             activeDialog = ClearDialogType.NONE
                             viewModel.resetChecklistProgress(msgChecklistReset)
@@ -431,6 +451,7 @@ fun SettingsScreen(
                 text = { Text(stringResource(R.string.confirm_clear_all_message)) },
                 confirmButton = {
                     TextButton(
+                        // [DEMO] Confirm clear all data -> clearAllData() -> Room transaction delete.
                         onClick = {
                             activeDialog = ClearDialogType.NONE
                             viewModel.clearAllData(msgAllCleared)

@@ -44,6 +44,13 @@ import com.example.campusassist.ui.StaffModeViewModel
 import com.example.campusassist.ui.components.CampusCard
 import kotlinx.coroutines.launch
 
+/**
+ * Screen: Staff Login and Setup screen where staff set up their initial 6-digit staff PIN or authenticate with an existing PIN, handling PBKDF2 hashing, failed attempt tracking, and 5-minute lockout countdowns.
+ * States: First-time PIN setup (enter and confirm 6-digit PIN), Login (enter PIN), Locked Out (countdown timer).
+ * Connects to: Staff Dashboard (Routes.STAFF_DASHBOARD).
+ * UI track: Stateful screen hoisting local PIN and confirmation text input states (rememberSaveable), collecting staff session and authentication state from StaffModeViewModel. Uses Material 3 Column, Card, OutlinedTextField, and Button.
+ * Logic track: PBKDF2WithHmacSHA256 salted hashing via StaffAuth, failed attempt lockout timer in DataStore.
+ */
 @Composable
 fun StaffLoginScreen(
     onAuthenticated: () -> Unit,
@@ -56,6 +63,7 @@ fun StaffLoginScreen(
     val hashBase64 by viewModel.staffPinHash.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
+    // [STATE] Local PIN and confirmation input states hoisted in rememberSaveable.
     var pin by rememberSaveable { mutableStateOf("") }
     var confirmPin by rememberSaveable { mutableStateOf("") }
 
@@ -64,6 +72,7 @@ fun StaffLoginScreen(
     val msgLengthError = stringResource(R.string.pin_length_error)
     val msgSuccess = stringResource(R.string.pin_setup_success)
 
+    // [LOGIC] LaunchedEffect navigates to staff dashboard immediately upon successful authentication.
     LaunchedEffect(uiState.isAuthenticated) {
         if (uiState.isAuthenticated) {
             onAuthenticated()
@@ -122,6 +131,7 @@ fun StaffLoginScreen(
 
                 OutlinedTextField(
                     value = pin,
+                    // [EDGE] Restricts input to maximum 6 digits.
                     onValueChange = { if (it.length <= 6 && it.all { c -> c.isDigit() }) pin = it },
                     label = { Text(stringResource(R.string.staff_pin_prompt)) },
                     singleLine = true,
@@ -135,6 +145,7 @@ fun StaffLoginScreen(
 
                 OutlinedTextField(
                     value = confirmPin,
+                    // [EDGE] Restricts confirmation input to maximum 6 digits.
                     onValueChange = { if (it.length <= 6 && it.all { c -> c.isDigit() }) confirmPin = it },
                     label = { Text(stringResource(R.string.staff_confirm_pin_prompt)) },
                     singleLine = true,
@@ -156,6 +167,7 @@ fun StaffLoginScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Button(
+                    // [DEMO] Tap Set PIN -> viewModel.setupPin() -> hashes PIN and saves to DataStore.
                     onClick = {
                         scope.launch {
                             viewModel.setupPin(
@@ -181,9 +193,11 @@ fun StaffLoginScreen(
 
                 OutlinedTextField(
                     value = pin,
+                    // [EDGE] Restricts login input to maximum 6 digits.
                     onValueChange = { if (it.length <= 6 && it.all { c -> c.isDigit() }) pin = it },
                     label = { Text(stringResource(R.string.staff_pin_prompt)) },
                     singleLine = true,
+                    // [EDGE] Disables text field during 5-minute lockout period.
                     enabled = !uiState.isLockedOut,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -214,6 +228,7 @@ fun StaffLoginScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Button(
+                    // [DEMO] Tap Log In -> viewModel.login() -> verifies PBKDF2 hash or records failed attempt.
                     onClick = {
                         val lockoutMsg = "Locked out. Please wait."
                         scope.launch {

@@ -7,10 +7,15 @@ import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * Data Access Object (DAO) providing asynchronous [Flow] queries and suspend functions
+ * for Room database operations (pins, checklist progress, recent searches, overrides, audit logs).
+ */
 @Dao
 interface CampusDao {
 
     // Pinned offices
+    // [LOGIC] Room Flow query observing pinned office IDs reactively.
     @Query("SELECT officeId FROM pinned_offices ORDER BY pinnedAt DESC")
     fun observePinnedOfficeIds(): Flow<List<String>>
 
@@ -20,12 +25,10 @@ interface CampusDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun pinOffice(entity: PinnedOfficeEntity)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertPinnedOffices(entities: List<PinnedOfficeEntity>)
-
     @Query("DELETE FROM pinned_offices WHERE officeId = :officeId")
     suspend fun unpinOffice(officeId: String)
 
+    // [LOGIC] Transaction ensures atomic check-and-toggle operation.
     @Transaction
     suspend fun togglePin(officeId: String) {
         if (isPinned(officeId)) {
@@ -41,7 +44,11 @@ interface CampusDao {
     @Query("DELETE FROM pinned_offices")
     suspend fun clearPinnedOffices()
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPinnedOffices(entities: List<PinnedOfficeEntity>)
+
     // Requirement checklist
+    // [LOGIC] Room Flow query observing checked requirements reactively.
     @Query("SELECT requirementKey FROM checked_requirements")
     fun observeCheckedRequirements(): Flow<List<String>>
 
@@ -51,12 +58,10 @@ interface CampusDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun checkRequirement(entity: CheckedRequirementEntity)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertCheckedRequirements(entities: List<CheckedRequirementEntity>)
-
     @Query("DELETE FROM checked_requirements WHERE requirementKey = :key")
     suspend fun uncheckRequirement(key: String)
 
+    // [LOGIC] Transaction ensures atomic check-and-toggle operation.
     @Transaction
     suspend fun toggleRequirement(key: String) {
         if (isRequirementChecked(key)) {
@@ -72,7 +77,11 @@ interface CampusDao {
     @Query("DELETE FROM checked_requirements")
     suspend fun clearCheckedRequirements()
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCheckedRequirements(entities: List<CheckedRequirementEntity>)
+
     // Recent searches
+    // [LOGIC] Room Flow query observing recent search queries reactively.
     @Query("SELECT `query` FROM recent_searches ORDER BY searchedAt DESC LIMIT :limit")
     fun observeRecentSearches(limit: Int): Flow<List<String>>
 
@@ -119,6 +128,7 @@ interface CampusDao {
     suspend fun insertAuditLog(entity: AuditLogEntity)
 
     // Clear all data
+    // [LOGIC] Transaction ensures atomic clearing of all user persistence tables.
     @Transaction
     suspend fun clearAllData() {
         clearPinnedOffices()

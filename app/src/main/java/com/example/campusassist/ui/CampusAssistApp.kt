@@ -25,14 +25,6 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.example.campusassist.security.StaffSessionManager
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -52,11 +44,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,9 +62,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -81,9 +80,16 @@ import com.example.campusassist.navigation.Routes
 import com.example.campusassist.navigation.TopLevelDestination
 import com.example.campusassist.navigation.navigateToTab
 import com.example.campusassist.navigation.screenTitleFor
+import com.example.campusassist.security.StaffSessionManager
 import kotlinx.coroutines.launch
 
-/** Root composable: app bar + bottom navigation + NavHost. App-wide state is hoisted here. */
+/**
+ * Screen: App shell containing Navigation Drawer, Scaffold, Top App Bar with offline status & bookmark dropdown, Bottom Navigation Bar, and NavHost.
+ * States: Reactive UI state collected from CampusViewModel and StaffSessionManager.
+ * Connects to: All app screens via CampusNavHost.
+ * UI track: Stateful root container hoisting app-wide navigation and snackbars.
+ * Logic track: CampusViewModel StateFlow, LifecycleEventObserver tracking background inactivity timeout (>2 minutes).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CampusAssistApp() {
@@ -92,13 +98,15 @@ fun CampusAssistApp() {
     val currentBase = Routes.base(backStackEntry?.destination?.route)
     val isTopLevel = TopLevelDestination.entries.any { it.route == currentBase }
 
-    // App-wide user data from Room & DataStore, exposed by the ViewModel as StateFlow.
+    // [STATE] App-wide user data from Room & DataStore hoisted in CampusViewModel.
     val viewModel: CampusViewModel = viewModel(factory = CampusViewModel.Factory)
     val userData by viewModel.uiState.collectAsStateWithLifecycle()
     val bookmarks = userData.pinnedOfficeIds
 
+    // [STATE] Collects active staff session state from StaffSessionManager.
     val isStaffSessionActive by StaffSessionManager.isStaffSessionActive.collectAsStateWithLifecycle()
 
+    // [LOGIC] DisposableEffect with LifecycleEventObserver tracking app background/resume to auto-expire staff session after 2 minutes of inactivity.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -117,13 +125,14 @@ fun CampusAssistApp() {
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    // [LOGIC] Collects one-time user messages from ViewModel and displays snackbars.
     LaunchedEffect(Unit) {
         viewModel.userMessage.collect { message ->
             snackbarHostState.showSnackbar(message)
         }
     }
 
-    // Close the drawer on system back instead of leaving the app.
+    // [UI] Close navigation drawer on system back press instead of exiting app.
     BackHandler(enabled = drawerState.isOpen) {
         coroutineScope.launch { drawerState.close() }
     }
@@ -160,6 +169,7 @@ fun CampusAssistApp() {
             topBar = {
                 if (showBars) {
                     Column {
+                        // [UI] Displays active "Staff Mode Active" banner at top of screen when staff session is active.
                         if (isStaffSessionActive) {
                             StaffModeActiveBanner(onLogout = { StaffSessionManager.endSession() })
                         }
@@ -200,47 +210,9 @@ fun CampusAssistApp() {
     }
 }
 
-@Composable
-private fun StaffModeActiveBanner(onLogout: () -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 6.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Filled.AdminPanelSettings,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onErrorContainer,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.staff_mode_active),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                modifier = Modifier.weight(1f)
-            )
-            TextButton(
-                onClick = onLogout,
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.staff_logout),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-    }
-}
-
+/**
+ * Navigation drawer content displaying app branding, search shortcut, and pinned offices list.
+ */
 @Composable
 private fun CampusDrawer(
     currentBase: String?,
@@ -306,6 +278,9 @@ private fun CampusDrawer(
     }
 }
 
+/**
+ * Top App Bar displaying screen title, navigation icon (back or menu), offline status indicator, and profile/bookmark dropdown menu.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CampusTopBar(
@@ -419,6 +394,9 @@ private fun CampusTopBar(
     )
 }
 
+/**
+ * Bottom Navigation Bar rendering top-level destinations with active tab highlighting.
+ */
 @Composable
 private fun CampusBottomBar(currentBase: String?, onSelect: (TopLevelDestination) -> Unit) {
     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
@@ -442,6 +420,50 @@ private fun CampusBottomBar(currentBase: String?, onSelect: (TopLevelDestination
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             )
+        }
+    }
+}
+
+/**
+ * Banner displayed at top of screen while staff session is active.
+ */
+@Composable
+private fun StaffModeActiveBanner(onLogout: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.errorContainer,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.AdminPanelSettings,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.staff_mode_active),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(
+                onClick = onLogout,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.staff_logout),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }

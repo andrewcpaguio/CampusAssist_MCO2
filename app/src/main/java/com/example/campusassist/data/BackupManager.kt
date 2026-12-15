@@ -1,5 +1,8 @@
 package com.example.campusassist.data
 
+/**
+ * Result data class holding restored backup statistics and parsed entity sets.
+ */
 data class BackupRestoreResult(
     val restoredPins: Set<String>,
     val restoredRequirements: Set<String>,
@@ -7,6 +10,9 @@ data class BackupRestoreResult(
     val reqCount: Int
 )
 
+/**
+ * Manager handling offline JSON backup export and strict validation import (with 100 KB size limit and ID filtering).
+ */
 object BackupManager {
 
     private const val CURRENT_VERSION = 1

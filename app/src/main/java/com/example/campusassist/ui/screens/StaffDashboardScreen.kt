@@ -35,6 +35,13 @@ import com.example.campusassist.R
 import com.example.campusassist.ui.StaffModeViewModel
 import com.example.campusassist.ui.components.CampusCard
 
+/**
+ * Screen: Staff Dashboard screen where verified personnel access the tamper-evident Audit Log and manage active staff sessions.
+ * States: Loaded (staff control center dashboard).
+ * Connects to: Audit Log screen (Routes.AUDIT_LOG), Home screen logout (Routes.HOME).
+ * UI track: Stateless/stateful dashboard screen using Material 3 Column, Card, and Button.
+ * Logic track: StaffSessionManager session management and logout.
+ */
 @Composable
 fun StaffDashboardScreen(
     onOpenAuditLog: () -> Unit,
@@ -83,7 +90,11 @@ fun StaffDashboardScreen(
             }
         }
 
-        CampusCard(onClick = onOpenAuditLog, modifier = Modifier.fillMaxWidth()) {
+        CampusCard(
+            // [DEMO] Tap Audit Log -> onOpenAuditLog() -> navigates to Audit Log screen.
+            onClick = onOpenAuditLog,
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                 Spacer(modifier = Modifier.width(12.dp))
@@ -120,6 +131,7 @@ fun StaffDashboardScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
+                // [DEMO] Tap Log Out -> viewModel.logout() -> ends session -> navigates to Home.
                 onClick = {
                     viewModel.logout()
                     onLogout()

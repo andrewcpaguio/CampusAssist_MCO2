@@ -1,6 +1,6 @@
 package com.example.campusassist.util
 
-/** Maximum allowed character length for search queries. */
+/** Maximum allowed character length for search queries and user inputs. */
 const val MAX_QUERY_LENGTH = 60
 
 /**

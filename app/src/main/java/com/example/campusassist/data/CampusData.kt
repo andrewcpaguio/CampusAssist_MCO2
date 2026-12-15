@@ -6,8 +6,8 @@ import androidx.compose.material.icons.filled.*
 import java.time.LocalTime
 
 /**
- * Offline campus database. All content is bundled with the app so the guide
- * works without Wi-Fi or mobile data (the "100% Offline Guide" in the design).
+ * Read-only bundled offline campus database containing offices, services, forms, hotlines, and guides.
+ * Works entirely offline without internet connectivity.
  */
 object CampusData {
 

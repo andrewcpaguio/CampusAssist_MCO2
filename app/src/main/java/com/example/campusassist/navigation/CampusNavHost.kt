@@ -28,8 +28,19 @@ import com.example.campusassist.ui.screens.StaffEditScreen
 import com.example.campusassist.ui.screens.StaffLoginScreen
 import com.example.campusassist.ui.screens.UniversityMapScreen
 
-/** Switches bottom-nav tabs while keeping one copy of each tab on the back stack. */
+/**
+ * Screen: Navigation host managing all screen transitions, argument passing, and staff route guards.
+ * States: Displays active composable screen based on NavController back stack.
+ * Connects to: All app screens (Home, Map, Offices, Services, Emergency, Office Detail, Search, Settings, Staff Login, Staff Dashboard, Staff Edit, Audit Log).
+ * UI track: Stateless navigation container driven by NavHostController.
+ * Logic track: Jetpack Navigation Compose, route guards checking isStaffSessionActive.
+ */
+/**
+ * Switches bottom-nav tabs while preserving back stack state using saveState and restoreState,
+ * and preventing duplicate stack copies using launchSingleTop.
+ */
 fun NavHostController.navigateToTab(route: String) {
+    // [DEMO] Tap bottom nav icon -> navigateToTab() -> saveState and restoreState -> tab backstack preserved.
     navigate(route) {
         popUpTo(graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
@@ -192,6 +203,7 @@ fun CampusNavHost(
             )
         }
         composable(Routes.STAFF_DASHBOARD) {
+            // [LOGIC] Route Guard: redirects to staff login if no active staff session exists.
             if (!isStaffSessionActive) {
                 LaunchedEffect(Unit) {
                     navController.navigate(Routes.STAFF_LOGIN) {
@@ -220,6 +232,7 @@ fun CampusNavHost(
                 navArgument(Routes.ARG_TARGET_ID) { type = NavType.StringType }
             )
         ) { entry ->
+            // [LOGIC] Route Guard: redirects to staff login if no active staff session exists.
             if (!isStaffSessionActive) {
                 LaunchedEffect(Unit) {
                     navController.navigate(Routes.STAFF_LOGIN) {
@@ -237,6 +250,7 @@ fun CampusNavHost(
             }
         }
         composable(Routes.AUDIT_LOG) {
+            // [LOGIC] Route Guard: redirects to staff login if no active staff session exists.
             if (!isStaffSessionActive) {
                 LaunchedEffect(Unit) {
                     navController.navigate(Routes.STAFF_LOGIN) {

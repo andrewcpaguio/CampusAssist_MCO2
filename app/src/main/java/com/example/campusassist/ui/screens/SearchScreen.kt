@@ -87,6 +87,7 @@ import com.example.campusassist.ui.SearchViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
+/** Enum defining searchable offline database scopes (All, Offices, Services, Requirements, Emergency). */
 enum class SearchScope(val label: String) {
     ALL("All"), OFFICES("Offices"), SERVICES("Services"), REQUIREMENTS("Requirements"), EMERGENCY("Emergency")
 }
@@ -101,6 +102,10 @@ data class SearchResults(
     val total: Int get() = services.size + offices.size + forms.size + hotlines.size
 }
 
+/**
+ * Searches offline CampusData based on query string and selected search scope.
+ * Handles blank queries by returning empty results.
+ */
 fun searchCampus(query: String, scope: SearchScope): SearchResults {
     if (query.isBlank()) return SearchResults(emptyList(), emptyList(), emptyList(), emptyList())
     fun allowed(s: SearchScope) = scope == SearchScope.ALL || scope == s
@@ -112,6 +117,13 @@ fun searchCampus(query: String, scope: SearchScope): SearchResults {
     )
 }
 
+/**
+ * Screen: Search screen where users search the offline campus database across all or filtered scopes, view matching services, offices, forms, and hotlines, and access recent search history and related queries.
+ * States: Initial / Blank (showing recent search history), Results (matching services, offices, forms, hotlines), Empty (no matches found for query), Error (none, purely offline local search).
+ * Connects to: Office Detail (Routes.OFFICE_DETAIL), Services Procedures (Routes.SERVICES), Emergency Hotline dialer.
+ * UI track: Stateful search screen hoisting query and scope via SearchViewModel (SavedStateHandle), debounced search input (250ms), and sample guide dialogs (rememberSaveable). Uses Material 3 LazyColumn, CampusSearchField, ChoiceChipRow, AssistChip, and AlertDialog.
+ * Logic track: ViewModel (SearchViewModel), StateFlow, debounced Flow query (debounce(250L)), flowOn(Dispatchers.Default), Room recent searches flow collection.
+ */
 @Composable
 fun SearchScreen(
     onOpenOffice: (String) -> Unit,
@@ -121,9 +133,11 @@ fun SearchScreen(
     viewModel: SearchViewModel = viewModel(factory = SearchViewModel.Factory)
 ) {
     val context = LocalContext.current
+    // [STATE] Query and UI states collected from SearchViewModel (backed by SavedStateHandle and debounce).
     val query by viewModel.query.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val results = uiState.results
+    // [STATE] Dialog state for displaying form sample guides hoisted in rememberSaveable.
     var guideFormCode by rememberSaveable { mutableStateOf<String?>(null) }
 
     LazyColumn(
@@ -134,8 +148,10 @@ fun SearchScreen(
         item {
             CampusSearchField(
                 query = query,
+                // [DEMO] Type query -> onQueryChange() -> SavedStateHandle update -> debounced search results.
                 onQueryChange = viewModel::onQueryChange,
                 placeholder = "Search the offline campus database…",
+                // [DEMO] Press search action -> saveCurrentQuery() -> Room insert recent searches.
                 onSearch = { viewModel.saveCurrentQuery() },
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
             )
@@ -144,16 +160,20 @@ fun SearchScreen(
             ChoiceChipRow(
                 items = SearchScope.entries,
                 selected = uiState.scope,
+                // [DEMO] Tap scope filter chip -> onScopeChange() -> ViewModel updates scope.
                 onSelected = viewModel::onScopeChange,
                 label = { it.label },
                 showCheckWhenSelected = true
             )
         }
+        // [EDGE] Blank search displays recent search history and suggestions.
         if (query.isBlank() && uiState.recentSearches.isNotEmpty()) {
             item {
                 RecentSearches(
                     searches = uiState.recentSearches,
+                    // [DEMO] Tap recent search item -> selectSuggestion() -> query populated and searched.
                     onSelect = viewModel::selectSuggestion,
+                    // [DEMO] Tap Clear recent searches -> clearRecentSearches() -> Room delete.
                     onClear = viewModel::clearRecentSearches,
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
@@ -176,6 +196,7 @@ fun SearchScreen(
                 }
             }
         }
+        // [EDGE] Empty state shown when non-blank query yields zero matches across offline database.
         if (query.isNotBlank() && results.total == 0) {
             item {
                 EmptyState(
@@ -183,6 +204,7 @@ fun SearchScreen(
                     title = "No matches for \"$query\"",
                     message = "Try one of the related queries below or widen the filter.",
                     actionLabel = "Clear Search",
+                    // [DEMO] Tap Clear Search -> reset() -> query and scope cleared.
                     onAction = viewModel::reset
                 )
             }
@@ -408,7 +430,7 @@ private fun RelatedQueries(onQuery: (String) -> Unit, modifier: Modifier = Modif
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Lightbulb, null, tint = Color.TertiaryAccent, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Related Queries", style = MaterialTheme.typography.titleMedium)
+            Text("RelatedQueries", style = MaterialTheme.typography.titleMedium)
         }
         Spacer(Modifier.height(8.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -13,7 +13,10 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.ui.graphics.vector.ImageVector
 
-/** All navigation routes in one place (avoids typos in string routes). */
+/**
+ * Object holding all navigation route string constants, parameter arguments, and URL helper builders.
+ * Centralizes routing to prevent string typos across screens.
+ */
 object Routes {
     const val ONBOARDING = "onboarding"
     const val HOME = "home"
@@ -45,11 +48,14 @@ object Routes {
     fun search(query: String) = "$SEARCH?$ARG_QUERY=${android.net.Uri.encode(query)}"
     fun staffEdit(type: String, id: String) = "$STAFF_EDIT/$type/$id"
 
-    /** "services?serviceId={serviceId}" -> "services", "office/{officeId}" -> "office". */
+    /** Extracts base route path from full pattern (e.g. "services?serviceId={id}" -> "services"). */
     fun base(route: String?): String? = route?.substringBefore('?')?.substringBefore('/')
 }
 
-/** The top-level bottom navigation destinations. */
+/**
+ * Enum defining top-level bottom navigation destinations (Home, Map, Offices, Services, Emergency).
+ * Each destination holds its route, icons, title, and optional child routes that keep the tab highlighted.
+ */
 enum class TopLevelDestination(
     val route: String,
     val label: String,
@@ -65,10 +71,13 @@ enum class TopLevelDestination(
     SERVICES(Routes.SERVICES, "Services", Icons.AutoMirrored.Filled.Assignment, Icons.AutoMirrored.Outlined.Assignment, "Services Procedures"),
     EMERGENCY(Routes.EMERGENCY, "Emergency", Icons.Filled.Emergency, Icons.Outlined.Emergency, "Emergency Safety");
 
+    // [LOGIC] Checks if current base route matches tab destination or its child routes.
     fun matches(baseRoute: String?): Boolean = baseRoute == route || baseRoute in childRoutes
 }
 
-/** Subtitle shown under "CampusAssist" in the top app bar. */
+/**
+ * Returns subtitle shown under "CampusAssist" in the top app bar for any route.
+ */
 fun screenTitleFor(baseRoute: String?): String = when (baseRoute) {
     Routes.OFFICE_DETAIL -> "Office Details"
     Routes.SEARCH -> "Search Results"

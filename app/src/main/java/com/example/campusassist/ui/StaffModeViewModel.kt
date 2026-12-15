@@ -15,6 +15,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
+/**
+ * UI State holding staff PIN configuration status, session authentication state, and lockout countdown timer.
+ */
 data class StaffModeUiState(
     val isPinSet: Boolean = false,
     val isAuthenticated: Boolean = false,
@@ -24,10 +27,14 @@ data class StaffModeUiState(
     val userMessage: String? = null
 )
 
+/**
+ * ViewModel managing staff authentication, PBKDF2 PIN hashing setup, login verification, failed attempt lockout tracking, and in-memory session logout.
+ */
 class StaffModeViewModel(
     private val userPreferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
+    // [STATE] Exposes staff salt and pin hash flows from DataStore.
     val staffSalt: StateFlow<String?> = userPreferencesRepository.staffSalt.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -42,6 +49,9 @@ class StaffModeViewModel(
 
     private val _userMessage = MutableStateFlow<String?>(null)
 
+    /**
+     * Combines DataStore PIN setup status, failed attempts, lockout timestamp, StaffSessionManager session state, and user messages into StaffModeUiState using stateIn with SharingStarted.WhileSubscribed(5_000).
+     */
     val uiState: StateFlow<StaffModeUiState> =
         combine(
             userPreferencesRepository.isStaffPinSet,
@@ -68,11 +78,18 @@ class StaffModeViewModel(
             initialValue = StaffModeUiState()
         )
 
+    /**
+     * Clears temporary user message in UI state.
+     */
     fun clearUserMessage() {
         _userMessage.value = null
     }
 
+    /**
+     * Sets up a new 6-digit staff PIN by generating a 16-byte random salt and hashing with PBKDF2WithHmacSHA256 (120,000+ iterations).
+     */
     suspend fun setupPin(pin: String, confirmPin: String, successMessage: String, mismatchMessage: String, invalidLengthMessage: String): Boolean {
+        // [DEMO] Staff submits new PIN -> setupPin() -> PBKDF2 hash & DataStore save -> session starts.
         if (pin.length != StaffAuth.PIN_LENGTH) {
             _userMessage.value = invalidLengthMessage
             return false
@@ -94,7 +111,11 @@ class StaffModeViewModel(
         return true
     }
 
+    /**
+     * Verifies entered PIN against stored hash in constant time and tracks failed attempts / lockout state.
+     */
     suspend fun login(pin: String, saltBase64: String?, hashBase64: String?, lockoutMessage: String, incorrectMessage: String): Boolean {
+        // [DEMO] Staff submits login PIN -> login() -> StaffAuth.verifyPin() (constant time) -> success or lockout -> session starts or failed attempt recorded.
         val currentState = uiState.value
 
         if (currentState.isLockedOut) {
@@ -120,11 +141,16 @@ class StaffModeViewModel(
         }
     }
 
+    /**
+     * Ends the active in-memory staff session.
+     */
     fun logout() {
+        // [DEMO] Click Log out -> logout() -> StaffSessionManager ends session -> banner disappears and routes lock.
         StaffSessionManager.endSession()
     }
 
     companion object {
+        // [LOGIC] Factory creating StaffModeViewModel with UserPreferencesRepository.
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as CampusAssistApplication

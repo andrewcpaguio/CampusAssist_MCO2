@@ -6,6 +6,9 @@ import java.util.Base64
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
+/**
+ * Utility object handling secure PBKDF2WithHmacSHA256 password hashing, random salt generation, and constant-time hash comparisons for staff PIN authentication.
+ */
 object StaffAuth {
 
     private const val ALGORITHM = "PBKDF2WithHmacSHA256"
@@ -27,7 +30,7 @@ object StaffAuth {
 
     /**
      * Hashes a PIN using PBKDF2WithHmacSHA256 with 120,000 iterations.
-     * Never stores or logs the raw PIN.
+     * Never stores or logs raw PINs or secrets.
      */
     fun hashPin(pin: String, salt: ByteArray): ByteArray {
         val spec = PBEKeySpec(pin.toCharArray(), salt, ITERATIONS, KEY_LENGTH_BITS)

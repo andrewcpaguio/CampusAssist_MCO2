@@ -3,10 +3,10 @@ package com.example.campusassist.data
 import com.example.campusassist.util.isValidPhoneNumber
 
 /**
- * Validates [CampusData] for data integrity:
+ * Validates [CampusData] for data integrity at app startup:
  * 1. Unique IDs for offices, services, forms, and hotlines.
  * 2. Every referenced office/service exists.
- * 3. Every hotline has at least one valid number.
+ * 3. Every hotline has at least one valid phone number.
  * 4. No blank names or IDs.
  * 5. Every office with an opensAt has a closesAt that is strictly later.
  */

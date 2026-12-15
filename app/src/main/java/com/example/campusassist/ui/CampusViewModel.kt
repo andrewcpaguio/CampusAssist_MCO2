@@ -25,7 +25,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** App-wide user data observed by every screen. */
+/**
+ * UI State holding app-wide reactive user data observed across screens (pinned offices, checked requirements, onboarding status, and data validation warnings).
+ */
 data class UserDataUiState(
     val pinnedOfficeIds: Set<String> = emptySet(),
     val checkedRequirements: Set<String> = emptySet(),
@@ -34,22 +36,28 @@ data class UserDataUiState(
     val hasDataProblems: Boolean = false
 )
 
-/** Activity-scoped ViewModel: survives rotation and exposes Room data as a StateFlow. */
+/**
+ * Activity-scoped ViewModel surviving configuration changes, exposing Room and DataStore data as reactive StateFlows.
+ */
 class CampusViewModel(
     private val repository: CampusRepository,
     private val userPreferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
+    // [LOGIC] One-time event stream (SharedFlow) for UI snackbar notifications, preventing event replays.
     private val _userMessage = MutableSharedFlow<String>()
     val userMessage: SharedFlow<String> = _userMessage.asSharedFlow()
 
+    // [LOGIC] Internal StateFlow tracking if DataValidator found any structural data integrity problems.
     private val _hasDataProblems = MutableStateFlow(false)
 
+    // [LOGIC] Exposed flows for offices (with overrides), hotlines (with overrides), and audit logs.
     val auditLogs: Flow<List<AuditLogEntity>> = repository.auditLogsFlow
     val offices: Flow<List<Office>> = repository.officesFlow
     val hotlines: Flow<List<Hotline>> = repository.hotlinesFlow
 
     init {
+        // [LOGIC] Run data validation off main thread on IO/Default dispatcher at app startup.
         viewModelScope.launch(Dispatchers.Default) {
             val problems = DataValidator.validate()
             if (problems.isNotEmpty()) {
@@ -58,6 +66,10 @@ class CampusViewModel(
         }
     }
 
+    /**
+     * [STATE] Combines multiple upstream Flows (Room DAO flows and DataStore preferences) into a single [UserDataUiState] StateFlow.
+     * Uses stateIn with [SharingStarted.WhileSubscribed(5_000)] to keep upstream flows active for 5 seconds during configuration changes (e.g. rotation).
+     */
     val uiState: StateFlow<UserDataUiState> =
         combine(
             repository.pinnedOfficeIds,
@@ -79,13 +91,23 @@ class CampusViewModel(
             initialValue = UserDataUiState()
         )
 
+    /**
+     * Completes onboarding and optionally saves the selected persona in DataStore.
+     * @param persona selected audience persona.
+     */
     fun completeOnboarding(persona: Persona?) {
+        // [DEMO] User finishes onboarding -> completeOnboarding() -> DataStore update -> UI navigates to Home.
         viewModelScope.launch {
             userPreferencesRepository.setOnboardingCompleted(persona)
         }
     }
 
+    /**
+     * Toggles pin/bookmark status for an office in Room database.
+     * @param officeId unique identifier of the office.
+     */
     fun toggleBookmark(officeId: String) {
+        // [DEMO] Tap the pin icon -> toggleBookmark() -> Room insert/delete -> Flow updates UI.
         viewModelScope.launch {
             try {
                 repository.togglePin(officeId)
@@ -95,7 +117,12 @@ class CampusViewModel(
         }
     }
 
+    /**
+     * Toggles requirement completion state in Room database.
+     * @param key requirement unique key ("serviceId#requirementId").
+     */
     fun toggleRequirement(key: String) {
+        // [DEMO] Tap checklist checkbox -> toggleRequirement() -> Room insert/delete -> Flow updates UI progress.
         viewModelScope.launch {
             try {
                 repository.toggleRequirement(key)
@@ -105,33 +132,58 @@ class CampusViewModel(
         }
     }
 
+    /**
+     * Saves staff override for office operating hours.
+     */
     suspend fun saveOfficeHoursOverride(officeId: String, opensAt: String?, closesAt: String?, note: String?) {
+        // [DEMO] Staff submits hours edit -> saveOfficeHoursOverride() -> Room override table & audit log update.
         repository.saveOfficeHoursOverride(officeId, opensAt, closesAt, note)
     }
 
+    /**
+     * Reverts office operating hours override back to default CampusData.
+     */
     suspend fun revertOfficeHours(officeId: String) {
+        // [DEMO] Staff clicks revert -> revertOfficeHours() -> Room override delete & audit log update.
         repository.revertOfficeHours(officeId)
     }
 
+    /**
+     * Saves staff override for hotline phone numbers.
+     */
     suspend fun saveHotlineOverride(hotlineId: String, numbers: List<String>) {
+        // [DEMO] Staff submits hotline edit -> saveHotlineOverride() -> Room override table & audit log update.
         repository.saveHotlineOverride(hotlineId, numbers)
     }
 
+    /**
+     * Reverts hotline phone numbers override back to default CampusData.
+     */
     suspend fun revertHotline(hotlineId: String) {
+        // [DEMO] Staff clicks revert -> revertHotline() -> Room override delete & audit log update.
         repository.revertHotline(hotlineId)
     }
 
+    /**
+     * Records a security or audit event in the Room audit log table.
+     */
     suspend fun recordAuditLog(action: String, target: String, oldValue: String, newValue: String) {
+        // [LOGIC] Records immutable audit trail entry.
         repository.recordAuditLog(action, target, oldValue, newValue)
     }
 
+    /**
+     * Emits a user message to the SharedFlow stream for snackbar display.
+     */
     fun showMessage(message: String) {
+        // [DEMO] Action triggers notification -> showMessage() -> SharedFlow emit -> Snackbar appears.
         viewModelScope.launch {
             _userMessage.emit(message)
         }
     }
 
     companion object {
+        // [LOGIC] ViewModel factory supplying manual AppContainer dependencies to CampusViewModel.
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as CampusAssistApplication

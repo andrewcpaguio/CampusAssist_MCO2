@@ -104,6 +104,13 @@ internal fun servicesForChip(chip: String): List<CampusService> {
     }
 }
 
+/**
+ * Screen: Home dashboard where users view offline status, search the campus, access hub tiles, pinned offices, recent searches, audience persona spotlight, and frequently searched service chips.
+ * States: Loaded (populated with hub tiles, pins, recent searches, spotlight, and services), Empty (when selected filter has no services), Error (data integrity warning banner if database anomalies exist).
+ * Connects to: Search (Routes.SEARCH), University Map (Routes.MAP), Offices Directory (Routes.OFFICES), Services Procedures (Routes.SERVICES), Emergency (Routes.EMERGENCY), Office Detail (Routes.OFFICE_DETAIL).
+ * UI track: Stateful root dashboard hoisting search query (rememberSaveable), filter chip selection (HomeViewModel), and persona selection (HomeViewModel). Uses Material 3 LazyColumn, CampusCard, SegmentedButton, ModalBottomSheet, and AssistChips.
+ * Logic track: Collected via HomeViewModel (StateFlow via SavedStateHandle) and CampusViewModel (collectAsStateWithLifecycle for user data and Room repository flows).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
@@ -120,7 +127,9 @@ fun HomeScreen(
     campusViewModel: CampusViewModel = viewModel(factory = CampusViewModel.Factory)
 ) {
     val context = LocalContext.current
+    // [STATE] Local search query text hoisted in rememberSaveable to survive configuration rotation.
     var query by rememberSaveable { mutableStateOf("") }
+    // [STATE] UI states collected from ViewModels using collectAsStateWithLifecycle.
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val campusUiState by campusViewModel.uiState.collectAsStateWithLifecycle()
     var bannerDismissed by rememberSaveable { mutableStateOf(false) }
@@ -128,6 +137,7 @@ fun HomeScreen(
     val selectedChip = uiState.selectedChip
     val persona = uiState.persona
     var showGuide by rememberSaveable { mutableStateOf(false) }
+    // [LOGIC] Dynamically filters services based on selected category chip.
     val quickServices = remember(selectedChip) { servicesForChip(selectedChip) }
 
     LazyColumn(
@@ -137,6 +147,7 @@ fun HomeScreen(
     ) {
         item { Spacer(Modifier.height(4.dp)) }
 
+        // [UI] Conditional data integrity problem banner rendered if validator detected anomalies.
         if (campusUiState.hasDataProblems && !bannerDismissed) {
             item {
                 DataIntegrityBanner(
@@ -154,6 +165,7 @@ fun HomeScreen(
                 query = query,
                 onQueryChange = { query = it },
                 placeholder = stringResource(R.string.search_placeholder),
+                // [DEMO] Tap search action -> sanitizeQuery() -> onSearch callback -> navigates to Search screen.
                 onSearch = { val s = sanitizeQuery(it); if (s.isNotBlank()) onSearch(s) },
                 modifier = Modifier.padding(horizontal = 16.dp),
                 trailingAction = {
@@ -175,6 +187,7 @@ fun HomeScreen(
                         description = stringResource(R.string.university_map_desc),
                         container = MaterialTheme.colorScheme.tertiaryContainer,
                         tint = MaterialTheme.colorScheme.tertiary,
+                        // [DEMO] Tap map tile -> onOpenMap() -> navigates to University Map tab.
                         onClick = onOpenMap,
                         modifier = Modifier.weight(1f)
                     )
@@ -184,6 +197,7 @@ fun HomeScreen(
                         description = stringResource(R.string.offices_directory_desc),
                         container = MaterialTheme.colorScheme.surfaceContainerHighest,
                         tint = MaterialTheme.colorScheme.primary,
+                        // [DEMO] Tap offices tile -> onOpenOffices() -> navigates to Offices tab.
                         onClick = onOpenOffices,
                         modifier = Modifier.weight(1f)
                     )
@@ -195,6 +209,7 @@ fun HomeScreen(
                         description = stringResource(R.string.campus_services_desc),
                         container = MaterialTheme.colorScheme.secondaryContainer,
                         tint = MaterialTheme.colorScheme.secondary,
+                        // [DEMO] Tap services tile -> onOpenServices() -> navigates to Services tab.
                         onClick = { onOpenServices(null) },
                         modifier = Modifier.weight(1f)
                     )
@@ -204,6 +219,7 @@ fun HomeScreen(
                         description = stringResource(R.string.emergency_help_desc),
                         container = MaterialTheme.colorScheme.errorContainer,
                         tint = MaterialTheme.colorScheme.error,
+                        // [DEMO] Tap emergency tile -> onOpenEmergency() -> navigates to Emergency tab.
                         onClick = onOpenEmergency,
                         modifier = Modifier.weight(1f)
                     )
@@ -215,6 +231,7 @@ fun HomeScreen(
                         description = stringResource(R.string.campus_guide_desc),
                         container = Color(0xFFFFDCC3),
                         tint = Color(0xFF6E3900),
+                        // [DEMO] Tap campus guide tile -> opens bottom sheet.
                         onClick = { showGuide = true },
                         modifier = Modifier.weight(1f)
                     )
@@ -233,6 +250,7 @@ fun HomeScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    // [DEMO] Tap pinned office -> onOpenOffice() -> navigates to Office Detail screen.
                                     .clickable { onOpenOffice(office.id) }
                                     .padding(horizontal = 16.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -264,6 +282,7 @@ fun HomeScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    // [DEMO] Tap recent search item -> onSearch() -> navigates to Search screen with query.
                                     .clickable { onSearch(search) }
                                     .padding(horizontal = 16.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -294,6 +313,7 @@ fun HomeScreen(
             val spotlight = CampusData.spotlights[persona] ?: CampusData.spotlights.values.first()
             SpotlightCard(
                 spotlight = spotlight,
+                // [DEMO] Tap spotlight view route -> onViewRoute() -> navigates to office detail.
                 onViewRoute = { onOpenOffice(spotlight.officeId) },
                 modifier = Modifier.padding(horizontal = 16.dp)
             )

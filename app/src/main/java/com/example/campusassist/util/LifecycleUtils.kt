@@ -17,7 +17,10 @@ import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.ZoneId
 
-/** Shared clock ticker for the entire app (Asia/Manila timezone). */
+/**
+ * Shared clock ticker singleton for the entire app (Asia/Manila timezone).
+ * Ticks every 60 seconds on the Default dispatcher.
+ */
 object AppClock {
     val MANILA_ZONE: ZoneId = ZoneId.of("Asia/Manila")
 
@@ -33,19 +36,21 @@ object AppClock {
         }
     }
 
+    /** Forces an immediate refresh of the current time ticker. */
     fun refresh() {
         _currentTime.value = LocalDateTime.now(MANILA_ZONE)
     }
 }
 
 /**
- * Shares a single app-wide clock ticker (Asia/Manila timezone).
- * Refreshes on ON_RESUME via LifecycleObserver.
+ * Composable utility that shares the app-wide clock ticker (Asia/Manila timezone).
+ * Uses [DisposableEffect] with [LifecycleEventObserver] to refresh the clock on [Lifecycle.Event.ON_RESUME].
  */
 @Composable
 fun rememberCurrentTime(): LocalDateTime {
     val lifecycleOwner = LocalLifecycleOwner.current
 
+    // [LOGIC] DisposableEffect observes lifecycle events, refreshing AppClock on resume and removing observer on dispose.
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {

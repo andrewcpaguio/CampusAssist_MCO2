@@ -8,6 +8,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.campusassist.R
 
+/** Public Sans font family used across the application. */
 val PublicSans = FontFamily(
     Font(R.font.public_sans_regular, FontWeight.Normal),
     Font(R.font.public_sans_medium, FontWeight.Medium),
@@ -22,7 +23,7 @@ private fun style(size: Int, lineHeight: Int, weight: FontWeight) = TextStyle(
     lineHeight = lineHeight.sp
 )
 
-// Type scale mirrors the design's font tokens (display-lg, headline-md, title-lg, body-md, label-sm, ...).
+/** Type scale mirroring the design font tokens. */
 val Typography = Typography(
     displayLarge = style(40, 48, FontWeight.Bold),
     displayMedium = style(32, 40, FontWeight.Bold),

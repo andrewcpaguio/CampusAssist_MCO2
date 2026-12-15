@@ -2,6 +2,10 @@ package com.example.campusassist.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
+/**
+ * Custom color palette tokens for Light and Dark modes.
+ */
+
 // Light Palette
 val Primary = Color(0xFF00142F)
 val OnPrimary = Color(0xFFFFFFFF)

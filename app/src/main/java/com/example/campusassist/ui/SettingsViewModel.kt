@@ -14,14 +14,22 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+/**
+ * ViewModel managing settings actions: clearing recent searches, clearing pinned offices, resetting checklist progress, clearing all data, and data export/import backup.
+ */
 class SettingsViewModel(
     private val repository: CampusRepository
 ) : ViewModel() {
 
+    // [LOGIC] One-time event stream (SharedFlow) for UI snackbar notifications.
     private val _userMessage = MutableSharedFlow<String>()
     val userMessage: SharedFlow<String> = _userMessage.asSharedFlow()
 
+    /**
+     * Clears recent searches table in Room database.
+     */
     fun clearRecentSearches(successMessage: String) {
+        // [DEMO] Tap Clear recent searches -> clearRecentSearches() -> Room delete -> snackbar shows success message.
         viewModelScope.launch {
             try {
                 repository.clearRecentSearches()
@@ -32,7 +40,11 @@ class SettingsViewModel(
         }
     }
 
+    /**
+     * Clears pinned offices table in Room database.
+     */
     fun clearPinnedOffices(successMessage: String) {
+        // [DEMO] Tap Clear pinned offices -> clearPinnedOffices() -> Room delete -> snackbar shows success message.
         viewModelScope.launch {
             try {
                 repository.clearPinnedOffices()
@@ -43,7 +55,11 @@ class SettingsViewModel(
         }
     }
 
+    /**
+     * Resets service checklist progress in Room database.
+     */
     fun resetChecklistProgress(successMessage: String) {
+        // [DEMO] Tap Reset checklist -> resetChecklistProgress() -> Room delete -> snackbar shows success message.
         viewModelScope.launch {
             try {
                 repository.clearCheckedRequirements()
@@ -54,7 +70,11 @@ class SettingsViewModel(
         }
     }
 
+    /**
+     * Clears all user data (searches, pins, checklist, overrides) from Room database transactionally.
+     */
     fun clearAllData(successMessage: String) {
+        // [DEMO] Tap Clear all my data -> clearAllData() -> Room transaction delete -> all user data cleared.
         viewModelScope.launch {
             try {
                 repository.clearAllData()
@@ -65,13 +85,21 @@ class SettingsViewModel(
         }
     }
 
+    /**
+     * Exports current pinned offices and checklist requirements to JSON format.
+     */
     suspend fun exportData(): String {
+        // [DEMO] Tap Export my data -> exportData() -> BackupManager JSON serialization -> file saved via SAF.
         val pins = repository.pinnedOfficeIds.first()
         val checked = repository.checkedRequirements.first()
         return BackupManager.exportToJson(pins, checked)
     }
 
+    /**
+     * Imports and restores backup JSON data into Room database.
+     */
     fun importData(jsonString: String, successTemplate: String) {
+        // [DEMO] Confirm import dialog -> importData() -> BackupManager validation & Room restore -> snackbar shows summary.
         viewModelScope.launch {
             try {
                 val result = BackupManager.importFromJson(jsonString)
@@ -85,6 +113,7 @@ class SettingsViewModel(
     }
 
     companion object {
+        // [LOGIC] Factory creating SettingsViewModel with repository.
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as CampusAssistApplication

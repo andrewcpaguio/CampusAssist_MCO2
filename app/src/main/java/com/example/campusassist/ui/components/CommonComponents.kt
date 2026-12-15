@@ -71,6 +71,9 @@ import com.example.campusassist.data.Tone
 /** Container + content colors for a [Tone], matching the design's badge palette. */
 data class ToneColors(val container: Color, val content: Color)
 
+/**
+ * Maps design [Tone] enums to Material 3 container and content color tokens.
+ */
 @Composable
 fun Tone.colors(): ToneColors {
     val c = MaterialTheme.colorScheme
@@ -83,7 +86,10 @@ fun Tone.colors(): ToneColors {
     }
 }
 
-/** White rounded card with a soft shadow — the main building block of every screen. */
+/**
+ * Stateless reusable card composable with soft shadow—the foundational building block for UI screens.
+ * Accepts content and click callbacks down (state down, events up).
+ */
 @Composable
 fun CampusCard(
     modifier: Modifier = Modifier,
@@ -118,7 +124,9 @@ fun CampusCard(
     }
 }
 
-/** Rounded square holding an icon (used in lists and card headers). */
+/**
+ * Stateless reusable icon container holding an icon used across lists and card headers.
+ */
 @Composable
 fun IconBox(
     icon: ImageVector,
@@ -139,7 +147,9 @@ fun IconBox(
     }
 }
 
-/** Small pill label, optionally with a leading icon. */
+/**
+ * Stateless reusable pill label displaying tag text and optional leading icon with tone coloring.
+ */
 @Composable
 fun TagPill(
     tag: Tag,
@@ -166,7 +176,10 @@ fun TagPill(
     }
 }
 
-/** Stateless search bar with accessible 48dp target. The caller owns [query] (state hoisting). */
+/**
+ * Stateless reusable search field with accessible 48dp touch target and character limit counter.
+ * Caller owns [query] state (state hoisting, events up).
+ */
 @Composable
 fun CampusSearchField(
     query: String,
@@ -242,8 +255,8 @@ fun CampusSearchField(
 }
 
 /**
- * Horizontally scrolling row of single-select filter chips (LazyRow).
- * Generic over the item type so it works for enums, strings, etc.
+ * Stateless reusable horizontally scrolling row of single-select filter chips (LazyRow).
+ * Generic over item type to support enums, strings, and custom data classes.
  */
 @Composable
 fun <T> ChoiceChipRow(
@@ -295,7 +308,9 @@ fun <T> ChoiceChipRow(
     }
 }
 
-/** Section title with an optional trailing label or action. */
+/**
+ * Stateless reusable section header with an optional icon and trailing action.
+ */
 @Composable
 fun SectionHeader(
     title: String,
@@ -338,7 +353,9 @@ fun SectionHeader(
     }
 }
 
-/** Uppercase overline label used above card groups ("DIRECT DIRECTORY"). */
+/**
+ * Stateless reusable uppercase overline label used above card groups.
+ */
 @Composable
 fun Overline(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Text(
@@ -350,7 +367,9 @@ fun Overline(text: String, modifier: Modifier = Modifier, color: Color = Materia
     )
 }
 
-/** Numbered step row for procedures, routes, and protocols. */
+/**
+ * Stateless reusable numbered step row for procedures, routes, and protocols.
+ */
 @Composable
 fun NumberedStep(
     number: Int,
@@ -390,7 +409,9 @@ fun NumberedStep(
     }
 }
 
-/** Shown when a search or filter has no results. */
+/**
+ * Stateless reusable empty state component displayed when searches or filters yield no results.
+ */
 @Composable
 fun EmptyState(
     icon: ImageVector,
@@ -433,7 +454,9 @@ fun EmptyState(
     }
 }
 
-/** Pulsing status dot (e.g. "Open Now", "Emergency Ready"). */
+/**
+ * Stateless reusable pulsing status dot indicator (e.g. for "Open Now" or "Emergency Ready").
+ */
 @Composable
 fun PulsingDot(color: Color, modifier: Modifier = Modifier, size: Dp = 8.dp) {
     val transition = rememberInfiniteTransition(label = "pulse")
@@ -451,7 +474,9 @@ fun PulsingDot(color: Color, modifier: Modifier = Modifier, size: Dp = 8.dp) {
     )
 }
 
-/** Single label + value row with a leading icon (contact, hours, location). */
+/**
+ * Stateless reusable single label + value row with a leading icon.
+ */
 @Composable
 fun IconTextRow(
     icon: ImageVector,
